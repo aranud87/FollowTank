@@ -57,7 +57,8 @@ for _, code in ipairs(codes) do
         local rendered = ns.T(key):format(67)
         assert(rendered:find("67", 1, true) and rendered:find("%", 1, true), code .. ": " .. key)
     end
-    for _, key in ipairs({ "STANDBY_SOLO", "CHECKING_TANK", "OPEN_OPTIONS", "OPTIONS_AFTER_COMBAT", "SETTINGS_MARKER_SIZE" }) do
+    for _, key in ipairs({ "STANDBY_SOLO", "CHECKING_TANK", "OPEN_OPTIONS", "OPTIONS_AFTER_COMBAT",
+        "SETTINGS_MARKER_SIZE", "RESET_ROLE_MENU", "RESET_ROLE_HINT", "NO_SAVED_ROLES", "SAVED_GROUP", "SAVED_OTHERS" }) do
         assert(type(pack[key]) == "string" and not pack[key]:find("%", 1, true), code .. ": " .. key)
     end
     local sizeLabels = {}
@@ -74,6 +75,8 @@ assert(ns.T("NO_TANK") == "Aucun tank à suivre")
 assert(ns.T("CHECKING_TANK") == "Vérification du tank…" and ns.translations.enUS.CHECKING_TANK == "Checking tank…")
 assert(ns.T("STANDBY_SOLO") == "En attente d’un groupe")
 assert(ns.T("OPEN_OPTIONS") == "Options de FollowTank")
+assert(ns.T("RESET_ROLE_MENU") == "Remettre en automatique")
+assert(ns.T("RESET_ROLE_HINT") == "Clic droit pour remettre un personnage en automatique")
 assert(ns.T("OPTIONS_AFTER_COMBAT") == "Les options s’ouvriront à la fin du combat.")
 assert(ns.T("SETTINGS_MARKER_SIZE") == "Taille des repères du tank et du heal")
 assert(ns.T("MARKER_SIZE_SMALL") == "Petit" and ns.T("MARKER_SIZE_MEDIUM") == "Moyen")

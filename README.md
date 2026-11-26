@@ -22,11 +22,11 @@ Faites un **clic droit sur le portrait ou le cadre d’un membre du groupe ou du
 
 Ces préférences sont personnelles, mémorisées par personnage et conservent leur priorité lorsque le jeu réattribue les rôles. Un changement demandé pendant un combat prend effet à sa fin. **`/ft auto`** efface toutes vos désignations de tank, y compris celles des absents, et conserve vos choix Heal et DPS.
 
-Pour effacer le choix d’un seul personnage, même absent, saisissez son nom complet tel qu’il apparaît en jeu. Par exemple, **`/ft auto Alix Chêne`** remet uniquement Alix Chêne en mode automatique, quel que soit son ancien rôle.
+**Pour remettre un personnage en automatique en deux clics**, faites un **clic droit sur l’engrenage** de la case, puis un **clic gauche sur son nom**. Les membres du groupe apparaissent en premier, avec leur nom complet et leur rôle manuel. Les personnages qui ont quitté le groupe restent accessibles en dessous. Si vous avez plus de vingt autres personnages mémorisés, le menu **Autres personnages** permet de rejoindre la page voulue par son premier nom. En combat, votre choix prend effet à la fin du combat.
 
 ## Régler la case, la langue et les repères
 
-Cliquez sur **l’engrenage en haut à droite de la case** pour ouvrir les options de FollowTank. En combat, ce clic ouvre les options à la fin du combat. Elles sont également accessibles via **Échap → Options → AddOns → FollowTank**.
+Faites un **clic gauche sur l’engrenage** en haut à droite de la case pour ouvrir les options de FollowTank. En combat, ce clic ouvre les options à la fin du combat. Elles sont également accessibles via **Échap → Options → AddOns → FollowTank**.
 
 - **Déplacer et redimensionner** ferme les options et affiche les poignées, même en solo. Faites glisser la barre du haut pour déplacer la case ou le coin inférieur droit pour la redimensionner. Relâchez, puis cliquez sur **Verrouiller**. **Réinitialiser** restaure la position et la taille de départ. Le placement est mémorisé pour le compte et l’édition se suspend pendant le combat.
 - **Langue** utilise par défaut la langue du client et indique celle qui a été détectée. Vous pouvez choisir l’une des 12 variantes régionales. Les textes de FollowTank changent immédiatement et le choix est mémorisé pour ce personnage. Si aucune langue prise en charge n’est détectée, l’addon utilise l’anglais américain.

@@ -359,5 +359,45 @@ checkOrder(offline.roles.tanks)
 checkOrder(offline.roles.healers, reedKey)
 assert(offline.roles.dps[oaksKey])
 
+-- The mouse menu groups complete saved identities without inspecting the
+-- applied secure state or changing the manually ranked lists.
+local function checkEntries(entries, ...)
+    local labels = {}
+    for i, entry in ipairs(entries) do labels[i] = entry.role .. " " .. entry.name end
+    checkOrder(labels, ...)
+end
+local longFirst, longLast = string.rep("A", 24), string.rep("B", 23)
+local longMember = { first = longFirst, last = longLast .. "C", role = "NONE" }
+local longName, similar = longFirst .. " " .. longLast .. "C", longFirst .. " " .. longLast .. "D"
+assert(#longName == 49 and #similar == 49)
+oaks.first = "Alex"
+mode, roster = "party", { longMember, oaks, reed }
+ns = login({ roles = {
+    tanks = { similar, longName }, healers = { playerKey, reedKey },
+    dps = { [oaksKey] = true, [pineKey] = true, ["Aria Vale"] = true },
+} })
+local group, others = ns.GetSavedRoleEntries()
+checkEntries(group, "TANK " .. longName, "HEALER " .. playerKey, "HEALER " .. reedKey, "DAMAGER " .. oaksKey)
+checkEntries(others, "TANK " .. similar, "DAMAGER Aria Vale", "DAMAGER " .. pineKey)
+inCombat = true
+assert(ns.SetRoleChoice(similar, "AUTO"))
+assert(ns.GetPinnedTank() == similar)
+mode, roster = "raid", { longMember, player }
+group, others = ns.GetSavedRoleEntries()
+checkEntries(group, "TANK " .. longName, "HEALER " .. playerKey)
+checkEntries(others, "DAMAGER " .. oaksKey, "HEALER " .. reedKey, "DAMAGER Aria Vale", "DAMAGER " .. pineKey)
+longMember.last = secret
+group, others = ns.GetSavedRoleEntries()
+checkEntries(group, "HEALER " .. playerKey)
+assert(others[1].name == longName and others[1].role == "TANK")
+mode, roster, inCombat = "solo", {}, false
+ns.ApplyPendingRoles()
+assert(ns.GetPinnedTank() == longName)
+group, others = ns.GetSavedRoleEntries()
+assert(#group == 0 and #others == 6)
+ns = login({})
+group, others = ns.GetSavedRoleEntries()
+assert(#group == 0 and #others == 0)
+
 print = output
 print("Role tests passed (party/raid priority, native previews, DPS, migration, combat queue and character saves)")

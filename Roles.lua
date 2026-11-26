@@ -38,6 +38,43 @@ function ns.GetMemberKey(unit)
     if ns.IsGroupPlayer(unit) then return fullName(unit) end
 end
 
+local function groupMemberKeys()
+    local present = {}
+    if IsInGroup() then
+        local raid = IsInRaid()
+        for i = 1, raid and 40 or #partyUnits do
+            local key = ns.GetMemberKey(raid and ("raid" .. i) or partyUnits[i])
+            if key then present[key] = true end
+        end
+    end
+    return present
+end
+
+-- The menu shows saved choices, including a change waiting for combat to end.
+function ns.GetSavedRoleEntries()
+    local roles = FollowTankCharacterDB.roles
+    local group, others = {}, {}
+    local present = groupMemberKeys()
+    local function add(name, role)
+        local section = present[name] and group or others
+        section[#section + 1] = { name = name, role = role }
+    end
+    for _, name in ipairs(roles.tanks) do add(name, "TANK") end
+    for _, name in ipairs(roles.healers) do add(name, "HEALER") end
+    local groupDps = {}
+    for name in pairs(roles.dps) do
+        if present[name] then
+            groupDps[#groupDps + 1] = name
+        else
+            add(name, "DAMAGER")
+        end
+    end
+    table.sort(groupDps)
+    for _, name in ipairs(groupDps) do add(name, "DAMAGER") end
+    table.sort(others, function(a, b) return a.name < b.name end)
+    return group, others
+end
+
 local function containsName(names, key, raid)
     if not key then return false end
     if not raid then return names[1] == key end
@@ -146,18 +183,12 @@ end
 local function migrateHealers(healers)
     -- 0.3 saved an unordered set. Prefer someone in the current group,
     -- using the full name to break ties reproducibly across reloads.
-    local names, present = {}, {}
+    local names = {}
     for key, selected in pairs(healers) do
         if selected == true and isFullName(key) then names[#names + 1] = key end
     end
-    if #names > 1 and IsInGroup() then
-        local raid = IsInRaid()
-        for i = 1, raid and 40 or #partyUnits do
-            local unit = raid and ("raid" .. i) or partyUnits[i]
-            local key = ns.GetMemberKey(unit)
-            if key then present[key] = true end
-        end
-    end
+    if #names < 2 then return names end
+    local present = groupMemberKeys()
     table.sort(names, function(a, b)
         if present[a] ~= present[b] then return present[a] == true end
         return a < b

@@ -35,7 +35,10 @@ function Widget:GetFrameLevel() return self.level end
 function Widget:SetFrameLevel(n) self.level = n end
 function Widget:EnableMouse(on) self.mouse = on end
 function Widget:SetPropagateMouseClicks(on) self.propagate = on end
-function Widget:RegisterForClicks(when) self.clickWhen = when end
+function Widget:RegisterForClicks(...)
+    self.clicks = {}
+    for _, when in ipairs({ ... }) do self.clicks[when] = true end
+end
 function Widget:Show() self.shown = true end
 function Widget:Hide() self.shown = false end
 function Widget:SetShown(on) self.shown = on end
@@ -95,7 +98,14 @@ function UnitHealthPercent() return 73 end
 function UnitThreatSituation() return 0 end
 function UnitDetailedThreatSituation() return false, 0, 12 end
 CurveConstants = { ScaleTo100 = {} }
-GameTooltip = { IsOwned = function() return false end }
+GameTooltip = {
+    SetOwner = function(self, owner) self.owner = owner end,
+    IsOwned = function(self, owner) return self.owner == owner end,
+    SetText = function(self, text) self.lines = { text } end,
+    AddLine = function(self, text) table.insert(self.lines, text) end,
+    Show = noop,
+    Hide = function(self) self.owner = nil end,
+}
 local opens, categoryID = 0, 128
 local category = { GetID = function() return categoryID end }
 Settings = {
@@ -157,15 +167,17 @@ solo() -- before any subsequent world event or animation tick
 
 assert(gear.kind == "Button" and gear.template ~= "SecureActionButtonTemplate")
 assert(gear.parent == card and gear.anchor == "TOPRIGHT" and gear.mouse)
-assert(gear.level > header.button.level and gear.clickWhen == "LeftButtonUp")
+assert(gear.level > header.button.level and gear.clicks.LeftButtonUp and gear.clicks.RightButtonUp)
 assert(gear.width > 0 and gear.width < card.width and gear.height > 0 and gear.height < card.height)
-local function click(insideGear)
+local function click(insideGear, button)
+    button = button or "LeftButton"
     -- The top mouse-enabled button consumes the hit unless explicitly set to propagate.
     if insideGear and gear:IsVisible() then
-        gear.scripts.OnClick(gear, "LeftButton")
+        assert(gear.clicks[button .. "Up"], "gear did not register this mouse button")
+        gear.scripts.OnClick(gear, button)
         if not gear.propagate then return end
     end
-    if tank then header.button.scripts.OnClick(header.button, "LeftButton") end
+    if tank then header.button.scripts.OnClick(header.button, button) end
 end
 grouped = true
 fire("GROUP_ROSTER_UPDATE")
@@ -199,6 +211,95 @@ combat = false
 fire("PLAYER_REGEN_ENABLED")
 fire("PLAYER_REGEN_ENABLED")
 assert(opens == 2, "expected exactly one deferred opening")
+
+-- Drive the real gear click handler and menu generator. The native responder
+-- receives its data as the first argument; an ordinary button closes the menu.
+do
+    local menu
+    local Description = {}
+    Description.__index = Description
+    local function node(text, callback, data)
+        return setmetatable({ text = text, callback = callback, data = data, entries = {} }, Description)
+    end
+    function Description:CreateButton(text, callback, data)
+        local entry = node(text, callback, data)
+        table.insert(self.entries, entry)
+        return entry
+    end
+    function Description:CreateTitle(text) return self:CreateButton(text) end
+    function Description:SetEnabled(enabled) self.enabled = enabled end
+    function Description:SetScrollMode(height) assert(height > 0) end
+    Description.CreateDivider, Description.QueueDivider = noop, noop
+    MenuResponse = { Open = 1, Refresh = 2, Close = 3, CloseAll = 4 }
+    MenuUtil = { CreateContextMenu = function(owner, generate, ...)
+        assert(owner == gear)
+        menu = node()
+        generate(owner, menu, ...)
+        return menu
+    end }
+    local function findEntry(parent, fragment)
+        for index, entry in ipairs(parent.entries) do
+            if entry.text:find(fragment, 1, true) then return entry, index end
+        end
+    end
+    local function pick(entry)
+        assert(entry.callback and entry.enabled ~= false, "expected a clickable option")
+        local response = entry.callback(entry.data, {}, menu)
+        if response ~= MenuResponse.Open then
+            assert(response == nil or response == MenuResponse.Close or response == MenuResponse.CloseAll)
+            menu = nil
+        end
+    end
+
+    local present, others, resets = {}, {}, {}
+    ns.GetSavedRoleEntries = function() return present, others end
+    ns.SetRoleChoice = function(key, choice)
+        assert(choice == "AUTO")
+        table.insert(resets, key)
+        return true
+    end
+    gear.scripts.OnEnter(gear)
+    assert(table.concat(GameTooltip.lines, "\n"):find(ns.T("RESET_ROLE_HINT"), 1, true))
+    gear.scripts.OnLeave(gear)
+
+    combat = true
+    click(true, "RightButton")
+    local empty = assert(findEntry(menu, ns.T("NO_SAVED_ROLES")))
+    assert(empty.enabled == false and #resets == 0)
+    local first = string.rep("A", 24)
+    local longName = first .. " " .. string.rep("B", 24)
+    local homonym = first .. " " .. string.rep("C", 24)
+    assert(#longName == 49)
+    present[1] = { name = longName, role = "HEALER" }
+    present[2] = { name = homonym, role = "TANK" }
+    for i = 1, 25 do
+        others[i] = { name = ("Alix Person%02d"):format(i), role = "DAMAGER" }
+    end
+    click(true, "RightButton")
+    local person, presentIndex = findEntry(menu, longName)
+    local old, oldIndex = findEntry(menu, others[1].name)
+    assert(person and old and presentIndex < oldIndex, "group members must appear first")
+    assert(person.text:find(ns.T("ROLE_HEALER"), 1, true) and old.text:find(ns.T("ROLE_DAMAGER"), 1, true))
+    assert(findEntry(menu, homonym).text:find(ns.T("ROLE_TANK"), 1, true))
+    pick(person)
+    assert(not menu and #resets == 1 and resets[1] == longName)
+
+    click(true, "RightButton")
+    local navigator
+    for _, entry in ipairs(menu.entries) do
+        if #entry.entries > 0 then navigator = entry end
+    end
+    assert(navigator and navigator.text:find(ns.T("SAVED_OTHERS"), 1, true))
+    assert(findEntry(menu, others[20].name) and not findEntry(menu, others[21].name))
+    pick(assert(findEntry(navigator, others[21].name)))
+    assert(menu and not findEntry(menu, others[1].name), "page selection closed the menu or kept page one")
+    pick(assert(findEntry(menu, others[25].name)))
+    assert(not menu and #resets == 2 and resets[2] == others[25].name)
+    assert(opens == 2 and targets == 1)
+    combat = false
+    fire("PLAYER_REGEN_ENABLED")
+    assert(opens == 2 and targets == 1, "right click queued the settings or targeted an enemy")
+end
 
 -- A role-only change can precede the secure roster's refresh. Preview the new
 -- member, or show a neutral label if the native data is restricted.
@@ -288,4 +389,4 @@ local first = FollowTankCharacterDB
 local second = { language = "deDE", markerSize = "retired-size" }
 assert(restore(second) == 32 and second.markerSize == "medium" and second.language == "deDE")
 assert(restore(first) == 44 and first.markerSize == "large" and first.language == "frFR")
-print("OK: card, PvP names, combat role previews, clicks, deferred options and marker size menu")
+print("OK: card, PvP names, combat clicks, gear role reset, name pagination, options and marker sizes")

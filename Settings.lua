@@ -121,6 +121,49 @@ function ns.RegisterOptions(layout, setLocked, resetLayout)
     return category
 end
 
+local function openSavedRoles(gear)
+    local group, others = ns.GetSavedRoleEntries()
+    local pageSize = 20
+    local pageCount = math.ceil(#others / pageSize)
+
+    local function clearRole(name)
+        ns.SetRoleChoice(name, "AUTO")
+    end
+    local function addMember(root, entry)
+        root:CreateButton(entry.name .. "  ·  " .. ns.T("ROLE_" .. entry.role), clearRole, entry.name)
+    end
+    local function buildPage(owner, root, page)
+        root:SetScrollMode(320)
+        root:CreateTitle(ns.T("RESET_ROLE_MENU"))
+        if #group == 0 and #others == 0 then
+            root:CreateButton(ns.T("NO_SAVED_ROLES")):SetEnabled(false)
+            return
+        end
+        if #group > 0 then
+            root:CreateTitle(ns.T("SAVED_GROUP"))
+            for _, entry in ipairs(group) do addMember(root, entry) end
+        end
+        if pageCount > 1 then
+            local index = root:CreateButton(("%s (%d/%d)"):format(ns.T("SAVED_OTHERS"), page, pageCount))
+            index:SetScrollMode(320)
+            local function jumpToPage(number)
+                MenuUtil.CreateContextMenu(owner, buildPage, number)
+                return MenuResponse.Open
+            end
+            for number = 1, pageCount do
+                local first = others[(number - 1) * pageSize + 1]
+                index:CreateButton(first.name .. " …", jumpToPage, number)
+            end
+        elseif #others > 0 and #group > 0 then
+            root:CreateTitle(ns.T("SAVED_OTHERS"))
+        end
+        for i = (page - 1) * pageSize + 1, math.min(page * pageSize, #others) do
+            addMember(root, others[i])
+        end
+    end
+    MenuUtil.CreateContextMenu(gear, buildPage, 1)
+end
+
 function ns.CreateOptionsButton(frame, targetButton, category)
     local gear = CreateFrame("Button", "FollowTankOptionsButton", frame)
     gear:SetSize(24, 24)
@@ -129,17 +172,18 @@ function ns.CreateOptionsButton(frame, targetButton, category)
     gear:SetNormalTexture([[Interface\WorldMap\GEAR_64GREY]])
     gear:SetHighlightTexture([[Interface\WorldMap\GEAR_64GREY]], "ADD")
     gear:SetPropagateMouseClicks(false)
-    gear:RegisterForClicks("LeftButtonUp")
+    gear:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
     local function showTooltip()
         GameTooltip:SetOwner(gear, "ANCHOR_LEFT")
         GameTooltip:SetText(ns.T("OPEN_OPTIONS"))
+        GameTooltip:AddLine(ns.T("RESET_ROLE_HINT"))
         GameTooltip:Show()
     end
     gear:SetScript("OnEnter", showTooltip)
     gear:SetScript("OnLeave", function() GameTooltip:Hide() end)
     ns.OnLanguageChanged(function()
-        if GameTooltip:IsOwned(gear) then GameTooltip:SetText(ns.T("OPEN_OPTIONS")) end
+        if GameTooltip:IsOwned(gear) then showTooltip() end
     end)
 
     local pending = false
@@ -158,6 +202,13 @@ function ns.CreateOptionsButton(frame, targetButton, category)
         end
         Settings.OpenToCategory(category:GetID())
     end
-    gear:SetScript("OnClick", openOptions)
+    gear:SetScript("OnClick", function(_, button)
+        if button == "RightButton" then
+            GameTooltip:Hide()
+            openSavedRoles(gear)
+        else
+            openOptions()
+        end
+    end)
     gear:SetScript("OnEvent", openOptions)
 end
