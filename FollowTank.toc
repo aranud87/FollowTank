@@ -1,0 +1,29 @@
+## Interface: 16001
+## AllowLoadGameType: camelot
+## Title: FollowTank
+## Notes: The tank's target, your threat, and group role markers.
+## Notes-frFR: Cible du tank, menace personnelle et repères de groupe.
+## Notes-deDE: Ziel des Tanks, eigene Bedrohung und Rollenmarkierungen.
+## Notes-itIT: Bersaglio del tank, minaccia personale e indicatori di ruolo.
+## Notes-esES: Objetivo del tanque, amenaza personal y marcadores de rol.
+## Notes-esMX: Objetivo del tanque, amenaza personal y marcadores de rol.
+## Notes-ptBR: Alvo do tanque, sua ameaça e marcadores de função.
+## Notes-ruRU: Цель танка, ваш уровень угрозы и метки ролей группы.
+## Notes-koKR: 탱커의 대상, 내 위협 수준, 탱커와 힐러의 이름표 표식.
+## Notes-zhCN: 坦克的目标、你的威胁值和队伍职责标记。
+## Notes-zhTW: 顯示坦克的目標、你的威脅值，以及坦克與補師的標記。
+## Version: 0.7.0
+## SavedVariables: FollowTankDB
+## SavedVariablesPerCharacter: FollowTankCharacterDB
+
+Translations.lua
+Localization.lua
+Roles.lua
+UnitMenu.lua
+Targeting.lua
+Threat.lua
+Layout.lua
+Editor.lua
+Settings.lua
+Core.lua
+Plates.lua
