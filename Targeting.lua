@@ -220,7 +220,55 @@ function ns.ApplyTankSelection(header, fullName, excludedNames, orderedTankNames
     return true
 end
 
--- The only clickable button stays anchored to the whole card.
+-- The targeting button stays anchored to the whole card.
 function ns.ResizeTankHeader(header, width, height)
     header:SetSize(width, height)
+end
+
+function ns.CreateGroupVisibility(card, targetButton)
+    -- The shield is a sibling: hiding the card removes its entire hit area
+    -- and the gear, while the shield stays anchored at the saved position.
+    local shield = CreateFrame("Button", "FollowTankFoldButton", UIParent, "SecureHandlerStateTemplate")
+    shield:SetSize(18, 18)
+    shield:SetPoint("TOPRIGHT", card, "TOPRIGHT", -3, -2)
+    shield:SetFrameStrata(card:GetFrameStrata())
+    shield:SetFrameLevel(targetButton:GetFrameLevel() + 1)
+    shield:SetNormalAtlas("UI-LFG-RoleIcon-Tank")
+    shield:SetHighlightAtlas("UI-LFG-RoleIcon-Tank", "ADD")
+    shield:SetPropagateMouseClicks(false)
+    shield:RegisterForClicks("LeftButtonUp")
+    SecureHandlerSetFrameRef(shield, "card", card)
+    shield:SetAttribute("_onstate-group", [[
+        local card = self:GetFrameRef("card")
+        if newstate == "group" then
+            card:Show()
+            self:Show()
+        else
+            card:Hide()
+            self:Hide()
+        end
+    ]])
+    SecureHandlerWrapScript(shield, "OnClick", shield, [[
+        if button == "LeftButton" and PlayerInGroup() then
+            local card = self:GetFrameRef("card")
+            if card:IsShown() then card:Hide() else card:Show() end
+        end
+    ]])
+
+    local function showTooltip()
+        GameTooltip:SetOwner(shield, "ANCHOR_LEFT")
+        GameTooltip:SetText(ns.T(card:IsShown() and "COLLAPSE_CARD" or "EXPAND_CARD"))
+        GameTooltip:Show()
+    end
+    local function refreshTooltip()
+        if GameTooltip:IsOwned(shield) then showTooltip() end
+    end
+    shield:SetScript("OnEnter", showTooltip)
+    shield:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    shield:HookScript("OnClick", refreshTooltip)
+    ns.OnLanguageChanged(refreshTooltip)
+    -- A stable "group" state preserves the fold across party/raid updates.
+    -- Blizzard reopens the card on the next solo-to-group transition.
+    RegisterStateDriver(shield, "group", "[group] group; solo")
+    return shield
 end

@@ -13,7 +13,7 @@ local function cursor()
     return x / scale, y / scale
 end
 
-function ns.CreateEditor(layout, applyLayout)
+function ns.CreateEditor(layout, applyLayout, card)
     -- This sibling never owns, or anchors, the protected targeting button.
     local editor = CreateFrame("Frame", nil, UIParent)
     editor:SetFrameStrata("HIGH")
@@ -55,20 +55,43 @@ function ns.CreateEditor(layout, applyLayout)
         caption:SetText(T("TITLE"))
         move:SetText(T("MOVE"))
         lock:SetText(T("LOCK"))
-        lock:SetWidth(math.max(90, lock:GetFontString():GetUnboundedStringWidth() + 20))
+        lock:SetWidth(math.max(36, lock:GetFontString():GetUnboundedStringWidth() + 12))
         if GameTooltip:IsOwned(grip) then GameTooltip:SetText(T("RESIZE")) end
+    end
+    for _, control in ipairs({ move, lock }) do
+        control:SetNormalFontObject(GameFontNormalSmall)
+        control:SetHighlightFontObject(GameFontHighlightSmall)
     end
     refreshLabels()
     ns.OnLanguageChanged(refreshLabels)
 
     local drag
     local rect = {}
+    local grouped = IsInGroup()
+    local editHidden = false
+    local function cardVisible()
+        return grouped and (not card or card:IsVisible())
+    end
+    local function editingRequested()
+        return not layout.locked and (editHidden or cardVisible())
+    end
+    local function refreshPreview()
+        preview:SetShown(editor:IsShown() and (drag ~= nil or not card or not card:IsVisible()))
+    end
     local function refreshEditor()
         drag = nil
         editor:SetScript("OnUpdate", nil)
         place(editor, layout)
-        preview:Hide()
-        editor:SetShown(not layout.locked and not InCombatLockdown())
+        editor:SetShown(editingRequested() and not InCombatLockdown())
+        refreshPreview()
+    end
+    if card then
+        local function cardVisibilityChanged()
+            editHidden = false
+            refreshEditor()
+        end
+        card:HookScript("OnShow", cardVisibilityChanged)
+        card:HookScript("OnHide", cardVisibilityChanged)
     end
 
     local function sampleDrag()
@@ -125,6 +148,7 @@ function ns.CreateEditor(layout, applyLayout)
 
     local function setLocked(locked)
         layout.locked = locked
+        editHidden = not locked and not cardVisible()
         refreshEditor()
         if ns.RefreshOptions then ns.RefreshOptions() end
         if not locked and InCombatLockdown() then
@@ -157,7 +181,7 @@ function ns.CreateEditor(layout, applyLayout)
         end
         local command = input:gsub("é", "e"):gsub("É", "e"):lower()
         if command == "" then
-            setLocked(not layout.locked)
+            setLocked(editingRequested())
         elseif command == "verrouiller" or command == "lock" then
             setLocked(true)
         elseif command == "deverrouiller" or command == "unlock" then
@@ -173,10 +197,15 @@ function ns.CreateEditor(layout, applyLayout)
 
     editor:RegisterEvent("PLAYER_REGEN_DISABLED")
     editor:RegisterEvent("PLAYER_REGEN_ENABLED")
+    editor:RegisterEvent("GROUP_ROSTER_UPDATE")
     editor:RegisterEvent("UI_SCALE_CHANGED")
     editor:RegisterEvent("DISPLAY_SIZE_CHANGED")
     editor:SetScript("OnEvent", function(_, event)
-        if event == "UI_SCALE_CHANGED" or event == "DISPLAY_SIZE_CHANGED" then
+        if event == "GROUP_ROSTER_UPDATE" then
+            if grouped == IsInGroup() then return end
+            grouped = IsInGroup()
+            editHidden = false
+        elseif event == "UI_SCALE_CHANGED" or event == "DISPLAY_SIZE_CHANGED" then
             ns.ClampLayout(layout)
         end
         refreshEditor()

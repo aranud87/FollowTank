@@ -14,8 +14,8 @@ end
 local function createDisplay(frame)
     local display = { border = ns.CreateThreatBorder(frame) }
     local panel = CreateFrame("Frame", nil, frame)
-    panel:SetPoint("TOPLEFT", 3, -3)
-    panel:SetPoint("BOTTOMRIGHT", -3, 3)
+    panel:SetPoint("TOPLEFT", 2, -2)
+    panel:SetPoint("BOTTOMRIGHT", -2, 2)
     panel:SetFrameLevel(frame:GetFrameLevel() + 3)
     panel:EnableMouse(false)
 
@@ -24,25 +24,22 @@ local function createDisplay(frame)
     background:SetColorTexture(0.045, 0.073, 0.095, 1)
 
     local title = singleLine(panel, "GameFontNormalSmall", "LEFT")
-    title:SetPoint("TOPLEFT", 10, -8)
+    title:SetPoint("TOPLEFT", 4, -1)
     title:SetTextColor(0.83, 0.79, 0.63)
     title:SetText(T("TITLE"))
     display.title = title
 
     display.tank = singleLine(panel, "GameFontHighlightSmall", "RIGHT")
-    display.tank:SetPoint("TOPLEFT", title, "TOPRIGHT", 8, 0)
-    display.tank:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -32, -8)
     display.tank:SetTextColor(0.72, 0.82, 0.86)
 
     display.enemy = singleLine(panel, "GameFontNormalLarge", "LEFT")
-    display.enemy:SetPoint("LEFT", 10, 0)
-    display.enemy:SetPoint("RIGHT", -10, 0)
+    display.enemy:SetPoint("TOPLEFT", 4, -18)
+    display.enemy:SetPoint("BOTTOMRIGHT", -4, 15)
     display.enemy:SetTextColor(1, 1, 1)
 
     local health = CreateFrame("StatusBar", nil, panel)
-    health:SetPoint("BOTTOMLEFT", 10, 8)
-    health:SetPoint("BOTTOMRIGHT", -116, 8)
-    health:SetHeight(17)
+    health:SetPoint("BOTTOMLEFT", 4, 0)
+    health:SetHeight(15)
     health:EnableMouse(false)
     health:SetStatusBarTexture(WHITE)
     health:SetStatusBarColor(0.13, 0.43, 0.45)
@@ -55,7 +52,27 @@ local function createDisplay(frame)
     display.healthText:SetAllPoints()
 
     display.threat = singleLine(panel, "GameFontHighlightSmall", "RIGHT")
-    display.threat:SetPoint("BOTTOMRIGHT", -10, 10)
+    display.threat:SetPoint("BOTTOMLEFT", health, "BOTTOMRIGHT", 4, 0)
+    display.threat:SetPoint("TOPRIGHT", panel, "BOTTOMRIGHT", -4, 15)
+
+    local function arrange(_, width, height)
+        display.compact = width < 220
+        title:SetShown(not display.compact)
+        display.tank:ClearAllPoints()
+        if display.compact then
+            display.tank:SetPoint("TOPLEFT", panel, "TOPLEFT", 4, -1)
+            display.tank:SetJustifyH("LEFT")
+        else
+            display.tank:SetPoint("TOPLEFT", title, "TOPRIGHT", 5, 0)
+            display.tank:SetJustifyH("RIGHT")
+        end
+        -- Reserve the top-right corner for the options and shield buttons.
+        display.tank:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -42, -1)
+        display.enemy:SetFontObject(height < 68 and "GameFontHighlight" or "GameFontHighlightLarge")
+        health:SetWidth(math.floor(width * (display.compact and 0.33 or 0.48)))
+    end
+    frame:SetScript("OnSizeChanged", arrange)
+    arrange(frame, frame:GetSize())
     return display
 end
 
@@ -71,12 +88,6 @@ end
 
 local function refresh(display, tank, checking)
     display.tankUnit = tank
-    if not IsInGroup() then
-        display.tank:SetText("")
-        display.enemy:SetText(T("STANDBY_SOLO"))
-        ns.UpdateThreat(display.border, display.threat, nil)
-        return
-    end
     local enemy, message
     if tank then
         display.tank:SetText(ns.GetMemberKey(tank) or UnitName(tank))
@@ -90,7 +101,7 @@ local function refresh(display, tank, checking)
             message = enemyName(unit)
         end
     else
-        display.tank:SetText("")
+        display.tank:SetText(display.compact and T("TITLE") or "")
         local pin = ns.GetPinnedTank()
         if checking then
             message = T("CHECKING_TANK")
@@ -106,10 +117,10 @@ local function refresh(display, tank, checking)
     end
     if type(percent) == "number" then
         display.health:SetValue(percent)
-        display.healthText:SetFormattedText(T("HEALTH_PERCENT"), percent)
+        display.healthText:SetFormattedText(T(display.compact and "PERCENT_ONLY" or "HEALTH_PERCENT"), percent)
     else
         display.health:SetValue(0)
-        display.healthText:SetText(T("HEALTH_UNAVAILABLE"))
+        display.healthText:SetText(display.compact and "—" or T("HEALTH_UNAVAILABLE"))
     end
     ns.UpdateThreat(display.border, display.threat, enemy)
 end
@@ -138,7 +149,8 @@ local function initializeCard()
     local remaining = 0
     local awaitingRoleSequence
     local function refreshDisplay()
-        if IsInGroup() and not ns.GetPinnedTank() then
+        if not frame:IsVisible() or not IsInGroup() then return end
+        if not ns.GetPinnedTank() then
             -- A notification can precede the role data or never arrive. Read
             -- the same roster order as the secure button on every group tick.
             local tank, checking = ns.GetNativeTankForDisplay(ns.GetExcludedTankSlots(header))
@@ -224,14 +236,19 @@ local function initializeCard()
         invalidate()
     end)
     frame:SetScript("OnShow", invalidate)
-    updateGroup()
     ns.OnLanguageChanged(function()
         display.title:SetText(T("TITLE"))
         if frame:IsVisible() then refreshDisplay() end
     end)
-    local setLocked, resetLayout = ns.CreateEditor(layout, applyLayout)
+    local setLocked, resetLayout = ns.CreateEditor(layout, applyLayout, frame)
     local category = ns.RegisterOptions(layout, setLocked, resetLayout)
     ns.CreateOptionsButton(frame, header.button, category)
+    local shield = ns.CreateGroupVisibility(frame, header.button)
+    -- OnShow on the card itself runs before its secure roster children.
+    -- Read their new slots after the shield has finished opening the card.
+    shield:HookScript("OnClick", refreshDisplay)
+    shield:HookScript("OnShow", refreshDisplay)
+    updateGroup()
 end
 
 local startup = CreateFrame("Frame")

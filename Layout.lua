@@ -1,5 +1,8 @@
 local _, ns = ...
 
+local MIN_WIDTH, MIN_HEIGHT = 160, 54
+local DEFAULT_WIDTH, DEFAULT_HEIGHT = 192, 60
+
 local function finite(value, fallback)
     if type(value) == "number" and value > -math.huge and value < math.huge then
         return value
@@ -27,10 +30,10 @@ function ns.ClampLayout(layout)
     end
     -- UIParent reports dimensions in the same scaled units used by SetPoint.
     local screenWidth, screenHeight = UIParent:GetSize()
-    layout.width, layout.x = fitAxis(finite(layout.width, 288), finite(layout.x, 0),
-        finite(screenWidth), 250, 560, 12, 12)
-    layout.height, layout.y = fitAxis(finite(layout.height, 88), finite(layout.y, -150),
-        finite(screenHeight), 80, 180, 12, 32)
+    layout.width, layout.x = fitAxis(finite(layout.width, DEFAULT_WIDTH), finite(layout.x, 0),
+        finite(screenWidth), MIN_WIDTH, 560, 12, 12)
+    layout.height, layout.y = fitAxis(finite(layout.height, DEFAULT_HEIGHT), finite(layout.y, -150),
+        finite(screenHeight), MIN_HEIGHT, 180, 12, 32)
     if type(layout.locked) ~= "boolean" then
         layout.locked = true
     end
@@ -38,6 +41,17 @@ function ns.ClampLayout(layout)
 end
 
 function ns.LoadLayout()
-    FollowTankDB = ns.ClampLayout(FollowTankDB)
+    local layout = type(FollowTankDB) == "table" and FollowTankDB or {}
+    if layout.sizeVersion == nil then
+        -- Adopt the new default and minimum once. Leave custom sizes alone,
+        -- including a deliberate return to the old dimensions after updating.
+        if layout.width == 288 and layout.height == 88 then
+            layout.width, layout.height = DEFAULT_WIDTH, DEFAULT_HEIGHT
+        elseif layout.width == 250 and layout.height == 80 then
+            layout.width, layout.height = MIN_WIDTH, MIN_HEIGHT
+        end
+        layout.sizeVersion = 1
+    end
+    FollowTankDB = ns.ClampLayout(layout)
     return FollowTankDB
 end

@@ -166,8 +166,8 @@ end
 
 function ns.CreateOptionsButton(frame, targetButton, category)
     local gear = CreateFrame("Button", "FollowTankOptionsButton", frame)
-    gear:SetSize(24, 24)
-    gear:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -5, -4)
+    gear:SetSize(18, 18)
+    gear:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -23, -2)
     gear:SetFrameLevel(targetButton:GetFrameLevel() + 1)
     gear:SetNormalTexture([[Interface\WorldMap\GEAR_64GREY]])
     gear:SetHighlightTexture([[Interface\WorldMap\GEAR_64GREY]], "ADD")
