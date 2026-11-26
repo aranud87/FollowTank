@@ -221,4 +221,42 @@ fire("GROUP_ROSTER_UPDATE")
 before = scans
 assert(table.remove(deferred, 1))()
 assert(scans == before and not raid[1].marker.shown, "queued name work restored a solo marker")
-print("OK: marker sizes, live resources, recycled/forbidden plates and 40 name updates in one scan")
+
+-- Reload in combat. Some public plates are already present at PLAYER_LOGIN;
+-- another is added afterwards. The secure card must wait for combat to end.
+frames, plates, members, grouped = {}, {}, {}, true
+function InCombatLockdown() return true end
+function IsInRaid() return true end
+function UnitIsPlayer(unit) return members[unit] ~= nil end
+function UnitInRaid(unit) return members[unit] and 1 end
+function UnitNameUnmodified(unit) return members[unit].first, "Pine" end
+function UnitGroupRolesAssigned(unit) return members[unit].role end
+NameUtil = {
+    SplitPlayerNameIntoParts = function(key) return key:match("^(%S+) (%S+)$") end,
+    GetFullNameWithoutRealm = function(first, last) return first .. " " .. last end,
+}
+function GetLocale() return "enUS" end
+function issecretvalue() return false end
+local reload = { LoadLayout = function() error("protected card initialized during combat") end }
+for _, file in ipairs({ "Translations.lua", "Localization.lua", "Roles.lua", "Settings.lua", "Core.lua", "Plates.lua" }) do
+    assert(loadfile(file))("FollowTank", reload)
+end
+FollowTankCharacterDB = { markerSize = "large", roles = {
+    tanks = {}, healers = { "Lea Pine" }, dps = { ["Alex Pine"] = true },
+} }
+local excluded, forced = newPlate(), newPlate()
+assign(excluded, "nameplate1", "TANK")
+assign(forced, "nameplate2", "DAMAGER")
+members.nameplate1.first, members.nameplate2.first = "Alex", "Lea"
+fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+assert(not excluded.marker, "displayed a native tank before reading saved roles")
+fire("PLAYER_LOGIN")
+assert(not excluded.marker, "saved DPS exclusion ignored after combat reload")
+checkMarker(forced, 44, "Healer", 0.6)
+local newcomer = newPlate()
+assign(newcomer, "nameplate3", "TANK")
+members.nameplate3.first = "Jo"
+fire("NAME_PLATE_UNIT_ADDED", "nameplate3")
+checkMarker(newcomer, 44, "Tank", 0.8)
+
+print("OK: combat reload, marker sizes, live resources, recycled/forbidden plates and 40 name updates in one scan")

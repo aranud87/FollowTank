@@ -18,6 +18,13 @@ function Widget:CreateTexture() return CreateFrame("Texture", nil, self) end
 function Widget:SetText(s) self.text = s end
 function Widget:SetFormattedText(fmt, ...) self.text = fmt:format(...) end
 function Widget:SetScript(name, fn) self.scripts[name] = fn end
+function Widget:HookScript(name, fn)
+    local previous = self.scripts[name]
+    self.scripts[name] = function(...)
+        if previous then previous(...) end
+        fn(...)
+    end
+end
 function Widget:RegisterEvent(name) self.events[name] = true end
 function Widget:UnregisterEvent(name) self.events[name] = nil end
 function Widget:UnregisterAllEvents() self.events = {} end
@@ -204,15 +211,18 @@ end
 eventShows("ROLE_CHANGED_INFORM", "Test enemy")
 assert(previewCalls == 0, "a manual pin must ignore automatic previews")
 pin = nil
-eventShows("ROLE_CHANGED_INFORM", "Preview enemy")
-assert(previewCalls == 1 and hasText("Preview tank") and not hasText("Test enemy"))
+fire("ROLE_CHANGED_INFORM")
+assert(previewCalls == 1 and hasText("Preview enemy") and hasText("Preview tank"))
+previewUnit = "party1" -- the roster changes after the notification
+pulse()
+assert(hasText("Test enemy") and not hasText("Preview enemy"))
 previewUnit, checking = nil, true
 eventShows("PLAYER_ROLES_ASSIGNED", ns.T("CHECKING_TANK"))
 assert(not hasText("Preview enemy") and hasText(ns.T("HEALTH_UNAVAILABLE")))
 -- A secure hover/click validation increments this attribute, even if its
 -- verified slot is the same as before. The next refresh uses the verified unit.
 header.button.verifiedSequence = 1
-pulse()
+header.button.scripts.PostClick(header.button, "LeftButton", false)
 assert(hasText("Test enemy") and not hasText(ns.T("CHECKING_TANK")))
 checking = nil
 eventShows("ROLE_CHANGED_INFORM", ns.T("NO_TANK"))
@@ -220,11 +230,19 @@ assert(not hasText(ns.T("CHECKING_TANK")))
 previewUnit = "party2"
 for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "UNIT_NAME_UPDATE" }) do
     eventShows("PLAYER_ROLES_ASSIGNED", "Preview enemy")
-    eventShows(event, "Test enemy")
+    eventShows(event, "Preview enemy")
 end
+previewUnit = "party1"
+header.button.scripts.OnEnter(header.button, true)
+assert(hasText("Test enemy"))
+previewUnit = "party2"
 eventShows("ROLE_CHANGED_INFORM", "Preview enemy")
 combat = false
+previewUnit = tank
 eventShows("PLAYER_REGEN_ENABLED", "Test enemy")
+previewUnit = "party2"
+pulse()
+assert(hasText("Preview enemy"), "a silent role change out of combat left the previous tank on screen")
 
 grouped, tank = false, nil
 fire("GROUP_ROSTER_UPDATE")

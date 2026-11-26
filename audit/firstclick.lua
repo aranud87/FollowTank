@@ -1,4 +1,4 @@
--- FollowTank 0.7.0 audit bench: first click after a tank change, end to end.
+-- End-to-end regression test for the first click after a tank change.
 -- Loads the real Translations, Localization, Roles, UnitMenu, Targeting, Threat
 -- and Core modules together with Blizzard's secure FrameXML (group headers,
 -- secure handlers, action buttons) and Camelot NameUtil, then compares the
@@ -7,7 +7,8 @@
 --   lua audit/firstclick.lua "path/to/Interface/AddOns"
 -- Engine APIs, restricted handles and hardware input are fixtures. A role marked
 -- secretRole is readable only by SecureGroupHeaders.lua, as in a restricted
--- instance. Expected on 0.7.0: S2, S3, S3b, S4 and S9 report ECART (see AUDIT-0.7.0.md).
+-- instance. A concealed role may display "checking" before the secure click.
+-- The 0.7.0 failures are documented in AUDIT-0.7.0.md.
 local source = assert(arg[1], "Blizzard Interface/AddOns path expected")
 local function noop() end
 local function no() return false end
@@ -129,7 +130,7 @@ end
 function Frame:Hide() self.shown = false end
 function Frame:SetShown(on) if on then self:Show() else self:Hide() end end
 function Frame:IsProtected() return self.protected, self.protected end
-function Frame:HasScript(s) return s == "PreClick" or s == "OnEnter" or s == "OnClick" end
+function Frame:HasScript(s) return s == "PreClick" or s == "OnEnter" or s == "OnClick" or s == "PostClick" end
 function Frame:GetScript(s) return self.scripts[s] end
 function Frame:SetScript(s, fn) self.scripts[s] = fn end
 function Frame:HookScript(s, fn)
@@ -259,9 +260,9 @@ ns.RegisterOptions = noop
 ns.CreateOptionsButton = noop
 FollowTankDB, FollowTankCharacterDB = nil, { language = "frFR" }
 
-local function fire(event)
+local function fire(event, ...)
     applyStateDriver()
-    for _, f in ipairs(registry[event] or {}) do fireScript(f, "OnEvent", event) end
+    for _, f in ipairs(registry[event] or {}) do fireScript(f, "OnEvent", event, ...) end
 end
 fire("PLAYER_LOGIN")
 local card = assert(FollowTankFrame)
@@ -273,18 +274,37 @@ end
 local function tick(seconds) card.scripts.OnUpdate(card, seconds or 0.25) end
 local function hover() actionButton.scripts.OnEnter(actionButton, true) end
 local function click()
-    actionButton.scripts.PreClick(actionButton, "LeftButton", false)
-    actionButton.scripts.OnClick(actionButton, "LeftButton", false)
+    fireScript(actionButton, "PreClick", "LeftButton", false)
+    fireScript(actionButton, "OnClick", "LeftButton", false)
+    fireScript(actionButton, "PostClick", "LeftButton", false)
     return player.target
 end
 
 local mobA = { name = "Ogre", surname = nil, hostile = true }
 local mobB = { name = "Troll", hostile = true }
-local function nameOf(mob) return mob and mob.name or "(aucune)" end
-local results = {}
-local function report(label, shown, selected)
-    local ok = shown == nameOf(selected)
-    results[#results + 1] = { label, shown, nameOf(selected), ok }
+local scenarios, failures = 0, 0
+local function checkClick(label, expectedTank, checking)
+    local expectedEnemy = expectedTank.target
+    local fullName = expectedTank.name .. " " .. expectedTank.surname
+    local expectedTankName = checking and "" or fullName
+    local expectedText = checking and "Vérification du tank…" or expectedEnemy.name
+    -- Capture both labels before PreClick has any opportunity to update them.
+    local shownTank, shownEnemy = tankLabel.text, enemyLabel.text
+    local selected = click()
+    local confirmed = not checking or (tankLabel.text == fullName and enemyLabel.text == expectedEnemy.name)
+    local ok = shownTank == expectedTankName and shownEnemy == expectedText and selected == expectedEnemy and confirmed
+    scenarios = scenarios + 1
+    io.write(string.format("%s  %s\n", ok and "OK" or "ÉCHEC", label))
+    if not ok then
+        failures = failures + 1
+        io.write(string.format("  tank=%q (attendu %q), case=%q (attendu %q), cible=%q (attendue %q)\n",
+            tostring(shownTank), expectedTankName, tostring(shownEnemy), expectedText,
+            selected and selected.name or "(aucune)", expectedEnemy.name))
+        if not confirmed then
+            io.write(string.format("  après le clic, tank=%q (attendu %q), case=%q (attendu %q)\n",
+                tostring(tankLabel.text), fullName, tostring(enemyLabel.text), expectedEnemy.name))
+        end
+    end
 end
 
 local A = { name = "Alix", surname = "Chêne", role = "TANK", target = mobA }
@@ -307,7 +327,15 @@ inCombat = true
 A.role, B.role = "DAMAGER", "TANK"
 fire("ROLE_CHANGED_INFORM")
 tick()
-report("S1 rôle lisible à l'événement, souris immobile", enemyLabel.text, click())
+checkClick("S1 rôle lisible à l'événement, souris immobile", B)
+
+-- Same swap, alternate native event, with no OnUpdate or hover before clicking.
+reset("raid", { A, B, H })
+hover()
+inCombat = true
+A.role, B.role = "DAMAGER", "TANK"
+fire("PLAYER_ROLES_ASSIGNED")
+checkClick("S1b clic immédiat après la notification lisible", B)
 
 -- S2: the event precedes the client's role update; no roster/name event follows.
 reset("raid", { A, B, H })
@@ -316,7 +344,7 @@ inCombat = true
 fire("ROLE_CHANGED_INFORM")  -- data still says A
 A.role, B.role = "DAMAGER", "TANK"
 tick(); tick(); tick()        -- 0.75 s of polling
-report("S2 rôle mis à jour après l'événement, souris immobile", enemyLabel.text, click())
+checkClick("S2 rôle mis à jour après l'événement, souris immobile", B)
 
 -- S3: same as S2, but the player moves onto the card and clicks within 0.2 s.
 reset("raid", { A, B, H })
@@ -325,7 +353,7 @@ fire("ROLE_CHANGED_INFORM")
 A.role, B.role = "DAMAGER", "TANK"
 tick()
 hover()                       -- no tick between entry and click
-report("S3 survol puis clic en moins de 0,2 s", enemyLabel.text, click())
+checkClick("S3 survol puis clic en moins de 0,2 s", B)
 
 -- S4: roles hidden from insecure code (preview shows "checking").
 reset("raid", { A, B, H })
@@ -334,7 +362,13 @@ inCombat = true
 A.role, B.role, A.secretRole, B.secretRole = "DAMAGER", "TANK", true, true
 fire("ROLE_CHANGED_INFORM")
 tick()
-report("S4 rôles masqués à l'aperçu", enemyLabel.text, click())
+checkClick("S4 rôles masqués à l'aperçu", B, true)
+
+-- After that click, a different native tank becomes readable without an event.
+A.secretRole, B.secretRole = nil, nil
+A.role, B.role = "TANK", "DAMAGER"
+tick()
+checkClick("S4b rôles redevenus lisibles après un clic en vérification", A)
 
 -- S5: party, no tank, then B becomes tank in combat; mouse resting.
 reset("party", { B, H })
@@ -343,7 +377,7 @@ inCombat = true
 B.role = "TANK"
 fire("ROLE_CHANGED_INFORM")
 tick()
-report("S5 groupe, aucun tank puis un tank", enemyLabel.text, click())
+checkClick("S5 groupe, aucun tank puis un tank", B)
 
 -- S6: composition change in combat (B joins as tank ahead of A).
 reset("raid", { A, H })
@@ -352,16 +386,39 @@ B.role = "TANK"
 roster = { B, A, H }
 fire("GROUP_ROSTER_UPDATE")
 tick()
-report("S6 arrivée d'un tank en combat", enemyLabel.text, click())
+checkClick("S6 arrivée d'un tank en combat", B)
 
 -- S7: tank switches target in combat.
 reset("raid", { A, B, H })
 inCombat = true
 A.target = mobB
-fire("UNIT_TARGET")
+fire("UNIT_TARGET", "raid1")
 tick()
-report("S7 changement de cible du tank", enemyLabel.text, click())
+checkClick("S7 changement de cible du tank", A)
 A.target = mobA
+
+-- Keep the cursor on the card and click before the next polling tick.
+reset("raid", { A, B, H })
+hover()
+assert(enemyLabel.text == "Ogre")
+inCombat = true
+A.target = mobB
+fire("UNIT_TARGET", "raid1")
+checkClick("S7b changement de cible du tank, clic immédiat", A)
+A.target = mobA
+
+-- In a party the local tank targets its own current enemy via @target.
+player.role = "TANK"
+reset("party", { B, H })
+player.target = mobA
+hover()
+tick()
+assert(enemyLabel.text == "Ogre")
+inCombat = true
+player.target = mobB
+fire("PLAYER_TARGET_CHANGED")
+checkClick("S7c changement de cible du joueur tank, clic immédiat", player)
+player.role = "DAMAGER"
 
 -- S3b: preview recomputed at a poll, roles change just after, then hover + click with no poll.
 reset("raid", { A, B, H })
@@ -370,7 +427,7 @@ fire("ROLE_CHANGED_INFORM")
 tick()
 A.role, B.role = "DAMAGER", "TANK"
 hover()
-report("S3b rôle changé juste avant le survol, clic immédiat", enemyLabel.text, click())
+checkClick("S3b rôle changé juste avant le survol, clic immédiat", B)
 
 -- S9: role swap with no notification at all, mouse resting on the card.
 reset("raid", { A, B, H })
@@ -378,12 +435,21 @@ hover()
 inCombat = true
 A.role, B.role = "DAMAGER", "TANK"
 tick(); tick()
-report("S9 changement de rôle sans aucun événement", enemyLabel.text, click())
+checkClick("S9 changement de rôle sans aucun événement", B)
 
-local gaps = 0
-for _, r in ipairs(results) do
-    if not r[4] then gaps = gaps + 1 end
-    io.write(string.format("%-56s affiché=%-24s sélectionné=%-8s %s\n", r[1], r[2], r[3],
-        r[4] and "OK" or "ECART"))
-end
-io.write(string.format("%d scénario(s), %d écart(s) entre la case et le premier clic\n", #results, gaps))
+-- The native-role mirror must respect a manual pin, including while a new
+-- choice is queued in combat. Check both sides of PLAYER_REGEN_ENABLED.
+reset("raid", { A, B, H })
+ns.SetRoleChoice("Bran Frêne", "TANK")
+inCombat = true
+ns.SetRoleChoice("Alix Chêne", "TANK")
+fire("ROLE_CHANGED_INFORM")
+tick()
+checkClick("S10 choix manuel conservé pendant le combat", B)
+inCombat = false
+fire("PLAYER_REGEN_ENABLED")
+tick()
+checkClick("S11 nouveau choix manuel appliqué à la fin du combat", A)
+
+io.write(string.format("%d scénario(s), %d échec(s)\n", scenarios, failures))
+assert(failures == 0, "Désaccord entre le scénario, les textes annoncés et le clic sécurisé")

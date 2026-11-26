@@ -2,7 +2,7 @@ local _, ns = ...
 
 -- The applied choices stay in sync with the protected button. A choice made
 -- in combat is saved separately until PLAYER_REGEN_ENABLED.
-local applied = { tanks = {}, healers = {}, dps = {} }
+local applied
 local listeners = {}
 local partyUnits = { "player", "party1", "party2", "party3", "party4" }
 local roleList = { TANK = "tanks", HEALER = "healers" }
@@ -59,7 +59,7 @@ function ns.GetRoleChoice(key)
 end
 
 function ns.GetDisplayRole(unit)
-    if not ns.IsGroupPlayer(unit) then return end
+    if not applied or not ns.IsGroupPlayer(unit) then return end
     local raid, key = IsInRaid(), fullName(unit)
     local choice = choiceFor(applied, key, raid)
     if choice ~= "AUTO" then return choice end
@@ -104,7 +104,7 @@ function ns.GetTankExclusions()
     return excluded, raidOnly
 end
 
--- Read-only preview for a role-only notification during combat. Match the
+-- Read-only view of the current automatic tank, including in combat. Match the
 -- native header's order and role fields. The secure button resolves the
 -- actual click independently. Never guess across an unreadable roster slot.
 function ns.GetNativeTankForDisplay(excluded)
@@ -133,10 +133,14 @@ function ns.OnRolesChanged(callback)
     listeners[#listeners + 1] = callback
 end
 
+local function applyRoles(roles)
+    applied = roles
+    for _, refresh in ipairs(listeners) do refresh() end
+end
+
 function ns.ApplyPendingRoles()
     if InCombatLockdown() or FollowTankCharacterDB.roles == applied then return end
-    applied = FollowTankCharacterDB.roles
-    for _, refresh in ipairs(listeners) do refresh() end
+    applyRoles(FollowTankCharacterDB.roles)
 end
 
 local function migrateHealers(healers)
@@ -189,7 +193,9 @@ function ns.InitializeRoles()
         end
     end
     FollowTankCharacterDB.roles = clean
-    ns.ApplyPendingRoles()
+    -- At login only the public plates are listening. The protected card
+    -- subscribes after combat, once it has applied this same initial snapshot.
+    applyRoles(clean)
 end
 
 local function save(roles)
@@ -229,6 +235,7 @@ function ns.SetRoleChoice(key, choice)
         table.insert(roles[list], 1, key)
     end
     save(roles)
+    return true
 end
 
 -- Also works when no designated tank has a portrait in the current group.

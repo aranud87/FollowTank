@@ -308,5 +308,56 @@ preview({}, nil, true)
 oaks.assigned, oaks.first = "DAMAGER", secret
 preview({}, nil, true)
 
+-- Exercise the registered chat command while all the saved people are absent.
+-- Only the editor widgets are fixtures; parsing, saved preferences and the
+-- combat queue run through the same methods as the portrait menu.
+mode, roster, inCombat = "solo", {}, false
+local accentedDps, accentedHealer = "Éloïse Chêne", "Éloïse Frêne"
+local offline = { roles = {
+    tanks = { lakeKey, pineKey },
+    healers = { reedKey, accentedHealer },
+    dps = { [accentedDps] = true, [oaksKey] = true },
+} }
+ns = login(offline)
+assert(loadfile("Translations.lua"))("FollowTank", ns)
+function ns.T(key) return assert(ns.translations.frFR[key]) end
+for locale, pack in pairs(ns.translations) do
+    assert(pack.COMMAND_HELP:match("/ft auto <[^>]+>"), locale .. ": missing named reset help")
+end
+local function noop() end
+local widget = setmetatable({}, { __index = function() return noop end })
+function widget:CreateFontString() return self end
+function widget:GetFontString() return self end
+function widget:GetUnboundedStringWidth() return 40 end
+function CreateFrame() return widget end
+GameTooltip = { IsOwned = function() return false end }
+function strtrim(text) return text:match("^%s*(.-)%s*$") end
+ns.OnLanguageChanged = noop
+SlashCmdList = {}
+assert(loadfile("Editor.lua"))("FollowTank", ns)
+ns.CreateEditor({ locked = true }, noop)
+local command = assert(SlashCmdList.FOLLOWTANK)
+local original = offline.roles
+for _, text in ipairs({ "auto Éloïse", "auto éloïse chêne", "auto Éloïse Chêne,Alex Oaks" }) do
+    command(text)
+    assert(offline.roles == original and notices[#notices]:find(ns.T("COMMAND_HELP"), 1, true))
+end
+command("  AUTO   " .. accentedHealer .. "  ")
+checkOrder(offline.roles.healers, reedKey)
+assert(offline.roles.dps[accentedDps] and offline.roles.dps[oaksKey])
+command("auto " .. pineKey)
+checkOrder(offline.roles.tanks, lakeKey)
+inCombat = true
+command("auto " .. accentedDps)
+assert(not offline.roles.dps[accentedDps] and ns.GetTankExclusions()[accentedDps])
+assert(offline.roles.dps[oaksKey] and offline.roles.healers[1] == reedKey)
+inCombat = false
+ns.ApplyPendingRoles()
+assert(not ns.GetTankExclusions()[accentedDps])
+command("auto")
+checkOrder(offline.roles.tanks)
+checkOrder(offline.roles.healers, reedKey)
+assert(offline.roles.dps[oaksKey])
+
 print = output
 print("Role tests passed (party/raid priority, native previews, DPS, migration, combat queue and character saves)")

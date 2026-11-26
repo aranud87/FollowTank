@@ -146,7 +146,16 @@ function ns.CreateEditor(layout, applyLayout)
     end
     SLASH_FOLLOWTANK1, SLASH_FOLLOWTANK2 = "/ft", "/followtank"
     SlashCmdList.FOLLOWTANK = function(text)
-        local command = strtrim(text):gsub("é", "e"):gsub("É", "e"):lower()
+        local input = strtrim(text)
+        local verb, name = input:match("^(%S+)%s+(.+)$")
+        if verb and verb:lower() == "auto" then
+            -- Saved full names are case-sensitive and keep their accents.
+            if not ns.SetRoleChoice(name, "AUTO") then
+                print("FollowTank — " .. T("COMMAND_HELP"))
+            end
+            return
+        end
+        local command = input:gsub("é", "e"):gsub("É", "e"):lower()
         if command == "" then
             setLocked(not layout.locked)
         elseif command == "verrouiller" or command == "lock" then

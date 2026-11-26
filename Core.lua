@@ -70,6 +70,7 @@ local function enemyName(unit)
 end
 
 local function refresh(display, tank, checking)
+    display.tankUnit = tank
     if not IsInGroup() then
         display.tank:SetText("")
         display.enemy:SetText(T("STANDBY_SOLO"))
@@ -113,10 +114,7 @@ local function refresh(display, tank, checking)
     ns.UpdateThreat(display.border, display.threat, enemy)
 end
 
-local function initialize()
-    ns.InitializeLanguage()
-    ns.InitializeMarkerSize()
-    ns.InitializeRoles()
+local function initializeCard()
     local layout = ns.LoadLayout()
     local frame = CreateFrame("Frame", "FollowTankFrame", UIParent, "SecureFrameTemplate")
     frame:SetSize(layout.width, layout.height)
@@ -138,15 +136,18 @@ local function initialize()
     end
 
     local remaining = 0
-    local rolePreview
+    local awaitingRoleSequence
     local function refreshDisplay()
-        if rolePreview then
-            if rolePreview.sequence == (header.button:GetAttribute("roleRefreshSequence") or 0) then
-                refresh(display, rolePreview.unit, rolePreview.checking)
-                return
+        if IsInGroup() and not ns.GetPinnedTank() then
+            -- A notification can precede the role data or never arrive. Read
+            -- the same roster order as the secure button on every group tick.
+            local tank, checking = ns.GetNativeTankForDisplay(ns.GetExcludedTankSlots(header))
+            if not checking then return refresh(display, tank) end
+            if awaitingRoleSequence == (header.button:GetAttribute("roleRefreshSequence") or 0) then
+                return refresh(display, nil, true)
             end
-            rolePreview = nil
         end
+        -- Manual selection, or the last secure result when roles are restricted.
         refresh(display, ns.GetTankUnit(header))
     end
     local function invalidate()
@@ -168,12 +169,14 @@ local function initialize()
         refreshDisplay()
     end
     local function applyRoles()
-        rolePreview = nil
+        awaitingRoleSequence = nil
         local excluded, raidExcluded = ns.GetTankExclusions()
         ns.ApplyTankSelection(header, ns.GetPinnedTank(), excluded, ns.GetTankChoices(), raidExcluded)
         invalidate()
     end
     applyRoles()
+    header.button:HookScript("OnEnter", refreshDisplay)
+    header.button:HookScript("PostClick", refreshDisplay)
     ns.OnRolesChanged(applyRoles)
     ns.RegisterUnitMenus()
     frame:RegisterEvent("UNIT_TARGET")
@@ -186,14 +189,19 @@ local function initialize()
     frame:RegisterEvent("PLAYER_REGEN_ENABLED")
     frame:RegisterEvent("DISPLAY_SIZE_CHANGED")
     frame:RegisterEvent("UI_SCALE_CHANGED")
-    frame:SetScript("OnEvent", function(_, event)
-        if event == "GROUP_ROSTER_UPDATE" or event == "PLAYER_ENTERING_WORLD" then
-            rolePreview = nil
+    frame:SetScript("OnEvent", function(_, event, unit)
+        if event == "UNIT_TARGET" then
+            if canaccessvalue(unit) and unit and unit == display.tankUnit then refreshDisplay() end
+            return
+        elseif event == "PLAYER_TARGET_CHANGED" then
+            -- In a raid the player's tank slot can also be a raidN token.
+            if IsInGroup() then refreshDisplay() end
+            return
+        elseif event == "GROUP_ROSTER_UPDATE" or event == "PLAYER_ENTERING_WORLD" then
+            awaitingRoleSequence = nil
             updateGroup()
-        elseif event == "UNIT_NAME_UPDATE" then
-            rolePreview = nil
         elseif event == "PLAYER_REGEN_ENABLED" then
-            rolePreview = nil
+            awaitingRoleSequence = nil
             ns.ApplyPendingRoles()
         end
         if event == "DISPLAY_SIZE_CHANGED" or event == "UI_SCALE_CHANGED"
@@ -209,10 +217,9 @@ local function initialize()
                 header:Hide()
                 header:Show()
             elseif IsInGroup() and not ns.GetPinnedTank() then
-                local unit, checking = ns.GetNativeTankForDisplay(ns.GetExcludedTankSlots(header))
-                rolePreview = { unit = unit, checking = checking,
-                    sequence = header.button:GetAttribute("roleRefreshSequence") or 0 }
+                awaitingRoleSequence = header.button:GetAttribute("roleRefreshSequence") or 0
             end
+            refreshDisplay()
         end
         invalidate()
     end)
@@ -229,11 +236,16 @@ end
 
 local startup = CreateFrame("Frame")
 startup:RegisterEvent("PLAYER_LOGIN")
-startup:SetScript("OnEvent", function(self)
+startup:SetScript("OnEvent", function(self, event)
+    if event == "PLAYER_LOGIN" then
+        ns.InitializeLanguage()
+        ns.InitializeMarkerSize()
+        ns.InitializeRoles()
+    end
     if InCombatLockdown() then
         self:RegisterEvent("PLAYER_REGEN_ENABLED")
     else
         self:UnregisterAllEvents()
-        initialize()
+        initializeCard()
     end
 end)

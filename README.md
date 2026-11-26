@@ -22,6 +22,8 @@ Faites un **clic droit sur le portrait ou le cadre d’un membre du groupe ou du
 
 Ces préférences sont personnelles, mémorisées par personnage et conservent leur priorité lorsque le jeu réattribue les rôles. Un changement demandé pendant un combat prend effet à sa fin. **`/ft auto`** efface toutes vos désignations de tank, y compris celles des absents, et conserve vos choix Heal et DPS.
 
+Pour effacer le choix d’un seul personnage, même absent, saisissez son nom complet tel qu’il apparaît en jeu. Par exemple, **`/ft auto Alix Chêne`** remet uniquement Alix Chêne en mode automatique, quel que soit son ancien rôle.
+
 ## Régler la case, la langue et les repères
 
 Cliquez sur **l’engrenage en haut à droite de la case** pour ouvrir les options de FollowTank. En combat, ce clic ouvre les options à la fin du combat. Elles sont également accessibles via **Échap → Options → AddOns → FollowTank**.
@@ -38,7 +40,7 @@ Le nom du tank suivi figure à côté de l’engrenage. Le nom de son ennemi et 
 
 En mode automatique, FollowTank suit le premier tank admissible dans l’ordre du groupe ou du raid. En groupe de cinq, votre personnage passe en premier s’il est tank. **Aucun tank à suivre** signifie que personne n’est admissible, y compris si tous les tanks déclarés sont marqués DPS ou Heal. Quand seul un prénom est connu et qu’il correspond à une exclusion, FollowTank attend le nom complet pour départager les homonymes.
 
-Si le jeu annonce un changement de rôle en combat, la case affiche le nouveau tank quand le rôle est lisible. Si le client masque les données nécessaires, elle indique **Vérification du tank…**. Le survol de la case actualise la sélection sécurisée et le clic la vérifie à nouveau avant de cibler.
+En mode automatique, la case relit les rôles environ toutes les 200 ms, y compris en combat. Elle se met aussi à jour dès une notification de rôle, au survol et après le clic. Si elle indique **Vérification du tank…**, le clic reste actif et sélectionne l’ennemi du tank que le jeu vient de vérifier. La case affiche ensuite le résultat que le client lui permet de présenter.
 
 | Bordure | Votre menace sur cet ennemi |
 | --- | --- |
@@ -62,6 +64,14 @@ lua tests/card.lua
 lua tests/plates.lua
 lua tests/roles.lua "<export>/Interface/AddOns"
 lua tests/unitmenu.lua
+lua audit/firstclick.lua "<export>/Interface/AddOns"
 ```
 
-**À confirmer en jeu** — en raid, faire revenir un tank marqué DPS et vérifier que la case suit toujours le tank admissible pendant le chargement des noms. Après un changement de rôle en combat, comparer le nom affiché et l’ennemi sélectionné dès le premier clic, y compris quand la souris se trouvait déjà sur la case. Essayer aussi les trois tailles sur des plaques alliées accessibles et le nom complet d’un adversaire en JcJ. Un rechargement de l’interface en plein combat reporte la création du cadre à la fin du combat.
+Après un rechargement de l’interface en combat, les plaques alliées accessibles reprennent les choix de rôles et la taille enregistrés dès la connexion. La case sécurisée est créée à la fin du combat.
+
+**À confirmer dans Forever**
+
+- En combat, comparer l’ennemi affiché et la cible du premier clic après une réattribution de rôle. Refaire l’essai avec la souris déjà posée sur la case, puis en la survolant juste avant le clic. Un changement silencieux peut se produire entre le dernier affichage et le geste.
+- En groupe de cinq, se désigner Tank, puis essayer le mode automatique avec un homonyme marqué DPS. En raid, faire revenir ce membre pendant le chargement des noms.
+- Survoler la case et vérifier l’unité que le jeu expose à une macro `@mouseover`. Après un rechargement en combat, observer la taille et le rôle des repères sur les plaques accessibles.
+- En JcJ, vérifier le nom de l’adversaire, la vie et la menace lorsque le client restreint ces données, ainsi que l’absence d’erreur d’action protégée au survol et au clic.
