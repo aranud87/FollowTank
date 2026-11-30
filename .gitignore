@@ -1,5 +1,7 @@
-# Le dépôt distribue le manifeste et les modules Lua de l’addon.
+# Fichiers distribués avec l’addon.
 /*
 !/.gitignore
 !/FollowTank.toc
+!/README.md
 !/*.lua
+!/FollowTankIcon.tga

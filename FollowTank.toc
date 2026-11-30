@@ -1,6 +1,7 @@
 ## Interface: 16001
 ## AllowLoadGameType: camelot
 ## Title: FollowTank
+## IconTexture: Interface\AddOns\FollowTank\FollowTankIcon.tga
 ## Notes: The tank's target, your threat, and group role markers.
 ## Notes-frFR: Cible du tank, menace personnelle et repères de groupe.
 ## Notes-deDE: Ziel des Tanks, eigene Bedrohung und Rollenmarkierungen.
@@ -12,7 +13,7 @@
 ## Notes-koKR: 탱커의 대상, 내 위협 수준, 탱커와 힐러의 이름표 표식.
 ## Notes-zhCN: 坦克的目标、你的威胁值和队伍职责标记。
 ## Notes-zhTW: 顯示坦克的目標、你的威脅值，以及坦克與補師的標記。
-## Version: 0.7.3
+## Version: 1.0.0-beta
 ## SavedVariables: FollowTankDB
 ## SavedVariablesPerCharacter: FollowTankCharacterDB
 
