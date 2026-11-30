@@ -3,5 +3,6 @@
 !/.gitignore
 !/FollowTank.toc
 !/README.md
+!/LICENSE
 !/*.lua
 !/FollowTankIcon.tga

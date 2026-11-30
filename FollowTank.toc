@@ -1,6 +1,8 @@
 ## Interface: 16001
 ## AllowLoadGameType: camelot
 ## Title: FollowTank
+## Author: aranud87
+## X-License: MIT
 ## IconTexture: Interface\AddOns\FollowTank\FollowTankIcon.tga
 ## Notes: The tank's target, your threat, and group role markers.
 ## Notes-frFR: Cible du tank, menace personnelle et repères de groupe.
