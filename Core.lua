@@ -180,6 +180,26 @@ local function initializeCard()
         frame:SetScript("OnUpdate", grouped and pollTarget or nil)
         refreshDisplay()
     end
+    local function reevaluateRoles()
+        -- Re-read the secure roster, or await a secure check in combat.
+        if not InCombatLockdown() then
+            header:Hide()
+            header:Show()
+        elseif IsInGroup() and not ns.GetPinnedTank() then
+            awaitingRoleSequence = header.button:GetAttribute("roleRefreshSequence") or 0
+        end
+        refreshDisplay()
+    end
+    local roleRecheckQueued = false
+    local function reevaluateRolesNextFrame()
+        -- Both role notifications usually arrive together: recheck once.
+        if roleRecheckQueued then return end
+        roleRecheckQueued = true
+        C_Timer.After(0, function()
+            roleRecheckQueued = false
+            reevaluateRoles()
+        end)
+    end
     local function applyRoles()
         awaitingRoleSequence = nil
         local excluded, raidExcluded = ns.GetTankExclusions()
@@ -225,13 +245,12 @@ local function initializeCard()
         end
         if event == "PLAYER_ROLES_ASSIGNED" or event == "ROLE_CHANGED_INFORM"
             or event == "PLAYER_REGEN_ENABLED" then
-            if not InCombatLockdown() then
-                header:Hide()
-                header:Show()
-            elseif IsInGroup() and not ns.GetPinnedTank() then
-                awaitingRoleSequence = header.button:GetAttribute("roleRefreshSequence") or 0
+            reevaluateRoles()
+            -- Out of combat the role data can also follow the notification.
+            -- In combat the display already polls it and awaits a secure check.
+            if event ~= "PLAYER_REGEN_ENABLED" and not InCombatLockdown() then
+                reevaluateRolesNextFrame()
             end
-            refreshDisplay()
         end
         invalidate()
     end)

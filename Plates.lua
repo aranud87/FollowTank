@@ -1,6 +1,9 @@
 local _, ns = ...
 local markersByPlate = {}
 local markersByUnit = {}
+-- Public nameplate tokens, tracked from the documented nameplate events.
+local plateUnits = {}
+local plateUnitsSeeded = false
 local circleTexture = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 
 local function circle(parent, layer, r, g, b)
@@ -28,7 +31,12 @@ local function hasAccessiblePlate(marker)
         and C_NamePlate.GetNamePlateForUnit(marker.unit) == marker.plate
 end
 
-local function updateRing(marker)
+local function updateRing(marker, event, _, powerType)
+    -- Other resources (energy, holy power...) do not move the mana ring.
+    if event == "UNIT_POWER_UPDATE" and canaccessvalue(powerType) and powerType
+        and powerType ~= "MANA" then
+        return
+    end
     if not hasAccessiblePlate(marker) then return end
     -- The native radial renderer accepts the client's opaque fraction directly.
     local fraction
@@ -121,10 +129,24 @@ local function refreshVisible()
     if not IsInGroup() then
         return
     end
+    if not plateUnitsSeeded then
+        -- Plates shown before this file listened (a reload) sent no ADDED.
+        plateUnitsSeeded = true
+        for i = 1, 150 do
+            local unit = "nameplate" .. i
+            if C_NamePlate.GetNamePlateForUnit(unit) then plateUnits[unit] = true end
+        end
+    end
+    -- refreshUnit checks each token against its current public plate.
+    for unit in pairs(plateUnits) do
+        refreshUnit(unit)
+    end
+    -- Plate frames may not offer GetUnit. When they do, also catch plates
+    -- added before these events were tracked.
     for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
         if not plate:IsForbidden() and plate.GetUnit then
             local unit = plate:GetUnit()
-            if canaccessvalue(unit) and unit then
+            if canaccessvalue(unit) and unit and not plateUnits[unit] then
                 refreshUnit(unit)
             end
         end
@@ -160,13 +182,16 @@ events:RegisterEvent("PLAYER_ROLES_ASSIGNED")
 events:RegisterEvent("ROLE_CHANGED_INFORM")
 events:RegisterEvent("UNIT_FACTION")
 events:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED")
-events:SetScript("OnEvent", function(_, event, unit)
+events:SetScript("OnEvent", function(_, event, unit, state)
     if event == "NAME_PLATE_UNIT_ADDED" then
+        if canaccessvalue(unit) and unit then plateUnits[unit] = true end
         refreshUnit(unit)
     elseif event == "NAME_PLATE_UNIT_REMOVED" then
+        if canaccessvalue(unit) and unit then plateUnits[unit] = nil end
         clearMarker(markersByUnit[unit])
     elseif event == "UNIT_FACTION" then
         if canaccessvalue(unit) and unit and unit:match("^nameplate%d+$") then
+            if C_NamePlate.GetNamePlateForUnit(unit) then plateUnits[unit] = true end
             refreshUnit(unit)
         end
     elseif event == "UNIT_NAME_UPDATE" then
@@ -176,11 +201,29 @@ events:SetScript("OnEvent", function(_, event, unit)
             and (markersByUnit[unit] or ns.IsGroupPlayer(unit)) then
             refreshNextFrame()
         end
-    elseif event == "ADDON_RESTRICTION_STATE_CHANGED" or event == "ROLE_CHANGED_INFORM"
-        or event == "PLAYER_ROLES_ASSIGNED" then
-        -- Role data and plate restrictions can change after the event returns.
+    elseif event == "ADDON_RESTRICTION_STATE_CHANGED" then
+        -- The payload is (type, state). Plates stay accessible while an
+        -- activating restriction is dispatched but may become forbidden
+        -- afterwards: retire the markers now. Skip combat and chat so that
+        -- every pull does not blink them.
+        local restriction = unit
+        if state == Enum.AddOnRestrictionState.Activating
+            and restriction ~= Enum.AddOnRestrictionType.Combat
+            and restriction ~= Enum.AddOnRestrictionType.Chat then
+            for _, marker in pairs(markersByPlate) do
+                clearMarker(marker)
+            end
+        end
+        -- Plate restrictions can change after the event returns.
+        refreshNextFrame()
+    elseif event == "ROLE_CHANGED_INFORM" or event == "PLAYER_ROLES_ASSIGNED" then
+        -- Role data can change after the event returns.
+        refreshNextFrame()
+    elseif IsInGroup() then
+        -- Coalesce roster and zoning bursts into one rebuild per frame.
         refreshNextFrame()
     else
+        -- Leaving the group retires the markers at once.
         refreshVisible()
     end
 end)
