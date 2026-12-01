@@ -34,11 +34,13 @@ Role choices are saved per character. A change requested in combat takes effect 
 
 ## Mark the tank and healer in a party
 
-In a party of 2–5, FollowTank can offer a **green triangle for the tank** and a **pink diamond for the healer**. These WoW target markers are visible above the players to the whole party, including people who don't use FollowTank. You can turn the offer off for your character under **Esc → Options → AddOns → FollowTank**.
+In a party of 2–5, FollowTank can offer a **green triangle for the tank** and a **pink diamond for the healer**. These WoW target markers are visible above the players to the whole party, including people who don't use FollowTank. You can turn the offer off for your character under **Esc → Options → AddOns → FollowTank**. If you are already the designated player, turning it off skips the remaining marks for the whole party, and turning it back on does not reopen the offer for this group.
 
-Compatible copies announce their presence over WoW's addon channel. Once they choose a player, that player sees the buttons next to the expanded target frame. Priority goes to a tank with FollowTank, then a healer, then another member. Open the frame with the small shield if it is collapsed. If the game blocks addon messages or a copy cannot confirm its own messages, it keeps the offer hidden.
+Compatible copies announce their presence over WoW's addon channel. Once they choose a player, that player sees the buttons next to the expanded target frame. Priority goes to a tank with FollowTank, then a healer, then another member. It applies among the copies present when the choice is made, a few seconds after the group changes, and is not handed over to someone who joins later. Open the frame with the small shield if it is collapsed. The buttons use the designated player's own FollowTank role choices, including a manual Tank, Healer or DPS override; a pinned tank who is not in the group hides the tank button until you clear the pin.
 
-Each click places one marker outside combat. FollowTank skips players who already have a mark and symbols already in use. Dismiss the offer to skip the remaining marks. If someone moves the triangle to an enemy later, it stays there.
+The offer only works where the game allows addon messages. Inside dungeons, raids, Mythic+ keystones, boss encounters and PvP matches the buttons stay hidden, so place the marks before you enter. While the game blocks addon messages, while a premade party is inside a dungeon-finder or battleground group, or while a copy cannot confirm its own messages, the offer is only hidden: it comes back when the channel works again. A copy that fails retries on its own and lets the next candidate take over.
+
+Each click places one marker outside combat. If the player shown on a button changes before you release it, nothing is placed and the button shows the new player. If the ally already has a mark, or the symbol is already in use when FollowTank checks (including on a dead enemy), that mark is skipped for the rest of this group, even if the symbol is freed later. Dismissing the offer, or the designated player reloading, reconnecting, leaving the party or turning the option off, ends it for everyone in the group. If someone moves the triangle to an enemy later, it stays there.
 
 Converting to a raid ends the offer, even with five people still present. Existing marks stay where the group put them. The tank's target frame and the indicators on accessible friendly nameplates continue to work in raids of 10, 20 or 40. Returning to a party within the same group does not open another offer.
 
@@ -46,13 +48,13 @@ Converting to a raid ends the offer, even with five people still present. Existi
 
 Enable **friendly nameplates** in WoW to see a shield with a health ring over the tank and a healing cross with a mana ring over the healer. If the game doesn't supply the resource, the icon appears on its own. In instances where Forever restricts friendly nameplates, you can still use the target frame.
 
-Open **Esc → Options → AddOns → FollowTank** to change the marker size or select one of 12 regional language options. By default, FollowTank uses your game language.
+Open **Esc → Options → AddOns → FollowTank** to change the size of the nameplate role icons or select one of 12 regional language options. By default, FollowTank uses your game language.
 
 Type **`/ft`** to show the editing handles, even while solo. Drag the top bar to move the frame or the bottom-right corner to resize it. Click **Lock** when you're done. The position and size are saved for your account. The default size is 192 × 60 UI units and the minimum is 160 × 54. Use **`/ft reset`** to restore the default position and size.
 
 ## Beta testing
 
-Targeting, marker clicks and group changes were tested in simulation using the interface code from Forever build 1.60.1.71139. In-game checks are still needed for delivery between players, physical clicks and the display of restricted PvP data. If the frame shows **Checking tank…**, clicking selects the enemy of the tank the game identifies at that moment.
+Targeting, marker clicks and group changes were tested in simulation using the interface code from Forever build 1.60.1.71139. In-game checks are still needed for delivery between players, physical clicks and the display of restricted PvP data, and for whether an ally's current mark is readable by addons out of combat (the marking buttons need it). If the frame shows **Checking tank…**, clicking selects the enemy of the tank the game identifies at that moment.
 
 ## License
 
@@ -60,7 +62,7 @@ Copyright (c) 2026 aranud87. FollowTank is distributed under the [MIT License](L
 
 ## Français
 
-En donjon, quand le tank change d’ennemi, cliquez sur la case **Cible du tank** pour sélectionner sa nouvelle cible. La case affiche le nom du tank, le nom et la vie de son ennemi, ainsi que votre menace sur lui. Elle apparaît en groupe ou en raid, en extérieur comme en instance, et disparaît en solo. FollowTank fonctionne sans autre addon.
+Quand le tank change d’ennemi, cliquez sur la case **Cible du tank** pour sélectionner sa nouvelle cible. La case affiche le nom du tank, le nom et la vie de son ennemi, ainsi que votre menace sur lui lorsque le jeu fournit ces informations. Elle apparaît en groupe ou en raid, en extérieur comme en instance, et disparaît en solo. FollowTank fonctionne sans autre addon.
 
 ### Installation
 
@@ -83,18 +85,20 @@ La **bordure** indique votre menace sur l’ennemi affiché. **Verte**, la menac
 
 Par défaut, FollowTank suit le premier tank admissible dans l’ordre du groupe. Pour forcer un choix, faites un **clic droit sur le portrait ou le cadre d’un coéquipier → FollowTank**, puis choisissez **Tank**, **Heal**, **DPS** ou **Automatique**. **DPS** exclut ce joueur du suivi et des repères, même si le jeu lui attribue un autre rôle. **Automatique** rétablit le rôle détecté.
 
-- **En groupe de cinq**, il y a au plus un tank et un heal. Un nouveau choix manuel remplace le précédent pour ce rôle. Si votre tank désigné quitte le groupe, la case attend son retour.
+- **En groupe (2 à 5 joueurs)**, FollowTank suit au plus un tank et un heal. Un nouveau choix manuel remplace le précédent pour ce rôle. Si votre tank désigné quitte le groupe, la case attend son retour.
 - **En raid**, plusieurs tanks et heals peuvent porter un repère. La case reste unique. Elle suit le dernier tank désigné encore présent, puis le suivant dans votre ordre de choix si le premier part. Désignez à nouveau un tank pour le rendre prioritaire.
 
 Les choix sont mémorisés par personnage. Une modification demandée en combat prend effet à sa fin. La commande `/ft auto` efface toutes vos désignations de tank, y compris celles des absents, et conserve vos choix Heal et DPS.
 
 ### Marquer le tank et le heal en groupe
 
-En groupe de 2 à 5, FollowTank peut proposer un **triangle vert sur le tank** et un **losange rose sur le heal**. Ces marqueurs de WoW sont visibles au-dessus des personnages pour tout le groupe, y compris les joueurs qui n’ont pas FollowTank. Vous pouvez désactiver la proposition pour votre personnage sous **Échap → Options → AddOns → FollowTank**.
+En groupe de 2 à 5, FollowTank peut proposer un **triangle vert sur le tank** et un **losange rose sur le heal**. Ces marqueurs de WoW sont visibles au-dessus des personnages pour tout le groupe, y compris les joueurs qui n’ont pas FollowTank. Vous pouvez désactiver la proposition pour votre personnage sous **Échap → Options → AddOns → FollowTank**. Si vous êtes déjà le joueur désigné, la désactiver passe les marques restantes pour tout le groupe, et la réactiver ne relance pas la proposition dans ce groupe.
 
-Les copies compatibles se signalent sur le canal d’addons de WoW. Le joueur désigné voit les boutons à côté de la case de ciblage dépliée. La priorité va au tank équipé de FT, puis au heal, puis à un autre membre. Si la case est repliée, cliquez sur le petit bouclier pour l’ouvrir. Lorsque le jeu bloque les messages entre addons ou qu’une copie ne reçoit pas l’écho de ses propres messages, elle garde la proposition masquée.
+Les copies compatibles se signalent sur le canal d’addons de WoW. Le joueur désigné voit les boutons à côté de la case de ciblage dépliée. La priorité va au tank équipé de FT, puis au heal, puis à un autre membre. Elle s’applique entre les copies présentes au moment du choix, quelques secondes après un changement de groupe, et n’est pas transmise à un joueur arrivé plus tard. Si la case est repliée, cliquez sur le petit bouclier pour l’ouvrir. Les boutons suivent les choix de rôles FollowTank du joueur désigné, y compris un Tank, Heal ou DPS forcé à la main ; un tank désigné absent du groupe masque le bouton du tank jusqu’à ce que vous retiriez ce choix.
 
-Chaque clic pose une marque hors combat. FT préserve les marques déjà portées par les alliés et les symboles utilisés ailleurs. Fermez la proposition pour passer les marques restantes. Si quelqu’un déplace ensuite le triangle sur un ennemi, il y reste.
+La proposition ne fonctionne que là où le jeu autorise les messages d’addons : en donjon, en raid, en clé mythique+, en rencontre de boss et en JcJ, les boutons restent masqués. Posez donc les marques avant d’entrer. Tant que le jeu bloque ces messages, qu’un groupe préformé se trouve dans un groupe de recherche ou de champ de bataille, ou qu’une copie ne reçoit pas l’écho de ses propres messages, la proposition est seulement masquée : elle revient quand le canal fonctionne de nouveau. Une copie en échec réessaie seule et laisse le candidat suivant prendre le relais.
+
+Chaque clic pose une marque hors combat. Si le joueur affiché sur un bouton change avant que vous ne relâchiez le clic, rien n’est posé et le bouton affiche le nouveau joueur. Si l’allié porte déjà une marque, ou si le symbole est déjà utilisé (y compris sur un ennemi mort) au moment où FT vérifie, cette marque est abandonnée pour toute la formation, même si le symbole se libère ensuite. Fermer la proposition, ou le rechargement, la reconnexion, le départ du joueur désigné ou la désactivation de l’option par celui-ci, y met fin pour tout le groupe. Si quelqu’un déplace ensuite le triangle sur un ennemi, il y reste.
 
 Dès la conversion en raid, les deux commandes de marquage disparaissent, même si le groupe compte encore cinq joueurs. Les marques posées restent en place. La case de ciblage et les repères sur les plaques alliées accessibles continuent de fonctionner en raid de 10, 20 ou 40. Repasser en groupe dans la même formation ne relance pas la proposition.
 
@@ -102,13 +106,13 @@ Dès la conversion en raid, les deux commandes de marquage disparaissent, même 
 
 Activez les **plaques de noms alliées** dans WoW pour voir le bouclier du tank et son anneau de vie, ainsi que la croix du heal et son anneau de mana. L’icône apparaît seule quand sa ressource est indisponible. Dans les instances où Forever protège les plaques alliées, la case flottante reste accessible.
 
-Les réglages se trouvent sous **Échap → Options → AddOns → FollowTank**. Vous pouvez choisir la taille des repères et la langue de l’addon parmi 12 variantes régionales. Par défaut, FollowTank utilise la langue du jeu.
+Les réglages se trouvent sous **Échap → Options → AddOns → FollowTank**. Vous pouvez choisir la taille des repères de rôle sur les plaques et la langue de l’addon parmi 12 variantes régionales. Par défaut, FollowTank utilise la langue du jeu.
 
 Tapez **`/ft`** pour afficher les poignées, même en solo. Déplacez la case par la barre du haut et ajustez sa taille par le coin inférieur droit. Cliquez sur **Verrouiller** pour terminer. La position et la taille sont mémorisées pour le compte. La case mesure 192 × 60 unités par défaut et peut descendre à 160 × 54. **`/ft réinitialiser`** restaure le placement initial.
 
 ### Vérification de la bêta
 
-Le ciblage, les clics de marquage et les changements de groupe ont été testés en simulation avec l’interface du client Forever 1.60.1.71139. La réception des messages entre joueurs, les clics physiques et le rendu des données protégées en JcJ restent à confirmer en jeu. Si la case indique **Vérification du tank…**, le clic cible l’ennemi du tank retenu par le jeu à cet instant.
+Le ciblage, les clics de marquage et les changements de groupe ont été testés en simulation avec l’interface du client Forever 1.60.1.71139. La réception des messages entre joueurs, les clics physiques, le rendu des données protégées en JcJ et la lisibilité, hors combat, de la marque actuelle d’un allié (nécessaire aux boutons de marquage) restent à confirmer en jeu. Si la case indique **Vérification du tank…**, le clic cible l’ennemi du tank retenu par le jeu à cet instant.
 
 ### Licence
 
