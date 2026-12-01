@@ -48,6 +48,16 @@ function ns.CanOfferGroupMarks(role)
     return role == nil or (bits[role] ~= nil and session.done ~= bits[role])
 end
 
+-- Recipient exclusions belong to this formation and its single elected
+-- player. A different client never inherits the offer (departure, reload or
+-- conflicting ownership closes it), so only terminal role decisions travel
+-- on the shared channel. Full character names survive party-slot changes.
+function ns.GetGroupMarkSkips()
+    if not available() then return end
+    if not session.markSkips then session.markSkips = { members = {}, roles = {} } end
+    return session.markSkips
+end
+
 local function notify()
     local value = available() and (session.done + 1) or 0
     if value == lastOffer then return end
@@ -420,6 +430,11 @@ events:SetScript("OnEvent", function(_, event, ...)
             or (session.owner ~= nil and type(session.owner) ~= "string")
             or (session.raid ~= nil and type(session.raid) ~= "boolean")
             or (session.guid ~= nil and type(session.guid) ~= "string") then saveNew() end
+        local skips = session.markSkips
+        if skips ~= nil and (type(skips) ~= "table" or type(skips.members) ~= "table"
+            or type(skips.roles) ~= "table") then
+            session.markSkips, session.done = nil, 3
+        end
         local result = C_ChatInfo.RegisterAddonMessagePrefix(prefix)
         registered = result == Enum.RegisterAddonMessagePrefixResult.Success
             or result == Enum.RegisterAddonMessagePrefixResult.DuplicatePrefix

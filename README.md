@@ -1,6 +1,6 @@
 # FollowTank
 
-**Version 1.0.0-beta** · World of Warcraft: Forever 1.60.1 · Interface 16001
+**Version 1.0.0-beta.01** · World of Warcraft: Forever 1.60.1 · Interface 16001 · [Changelog / Notes de version](CHANGELOG.md)
 
 When your tank switches targets, click the **Tank's target** frame to select the same enemy. The frame shows the tank's name, the enemy's name and health, and your threat against that enemy when the game provides those details. It appears when you join a party or raid, outdoors or in an instance, and hides when you leave. FollowTank works as a standalone addon.
 
@@ -40,7 +40,9 @@ Compatible copies announce their presence over WoW's addon channel. Once they ch
 
 The offer only works where the game allows addon messages. Inside dungeons, raids, Mythic+ keystones, boss encounters and PvP matches the buttons stay hidden, so place the marks before you enter. While the game blocks addon messages, while a premade party is inside a dungeon-finder or battleground group, or while a copy cannot confirm its own messages, the offer is only hidden: it comes back when the channel works again. Exception: if a player with FollowTank joins while the other copies are blocked, nobody can answer them, so they may get the buttons themselves; when the channel works again, the offer then ends for the whole group. A copy that does not get its own messages back in time steps aside for the next candidate and retries on its own. A copy whose messages the game refuses keeps its priority and retries on its own, and the other copies wait for it.
 
-Each click places one marker outside combat. If the player shown on a button changes before you release it, nothing is placed and the button shows the new player. If the ally already has a mark, or the symbol is already in use when FollowTank checks (including on a dead enemy), that mark is skipped for the rest of this group, even if the symbol is freed later. Dismissing the offer, or the designated player reloading, reconnecting, leaving the party or turning the option off, ends it for everyone in the group. If someone moves the triangle to an enemy later, it stays there.
+Each click places one marker outside combat. The upper slot is reserved for the tank and can stay empty until one is chosen. If only a healer is offered, you can mark the healer first. To designate a tank afterwards, right-click that member’s portrait and choose **FollowTank → Tank**. The green triangle can then appear in the upper slot.
+
+FollowTank leaves an ally’s existing mark in place. If that ally wears a different symbol, you can explicitly choose another unmarked member for the role. A symbol already in use elsewhere (including on a dead enemy) is skipped for the rest of the group. If someone moves a triangle that FT placed, it stays there. Changing the recipient while holding down a button cancels that click. Dismissing the offer, or the designated player reloading, reconnecting, leaving the party or turning the option off, ends it for everyone.
 
 Converting to a raid ends the offer, even with five people still present. Existing marks stay where the group put them. The tank's target frame and the role icons on accessible friendly nameplates continue to work in raids of 10, 20 or 40. Returning to a party within the same group does not open another offer.
 
@@ -55,6 +57,10 @@ Type **`/ft`** to show the editing handles, even while solo. Drag the top bar to
 ## Beta testing
 
 Targeting, marker clicks and group changes were tested in simulation using the interface code from Forever build 1.60.1.71139. In-game checks are still needed for delivery between players, physical clicks and the display of restricted PvP data, and for whether an ally's current mark is readable by addons out of combat (the marking buttons need it). If the frame shows **Checking tank…**, clicking selects the enemy of the tank the game identifies at that moment.
+
+## Roadmap
+
+Let players choose the default party marker for each role in **FollowTank settings**. The tank and healer will each have their own selector from WoW’s eight target symbols. The initial choices will be the green triangle for the tank and the pink diamond for the healer.
 
 ## License
 
@@ -98,7 +104,9 @@ Les copies compatibles se signalent sur le canal d’addons de WoW. Le joueur d�
 
 La proposition ne fonctionne que là où le jeu autorise les messages d’addons : en donjon, en raid, en clé mythique+, en rencontre de boss et en JcJ, les boutons restent masqués. Posez donc les marques avant d’entrer. Tant que le jeu bloque ces messages, qu’un groupe préformé se trouve dans un groupe de recherche ou de champ de bataille, ou qu’une copie ne reçoit pas l’écho de ses propres messages, la proposition est seulement masquée : elle revient quand le canal fonctionne de nouveau. Exception : si un joueur équipé de FT rejoint le groupe pendant que les autres copies sont bloquées, personne ne peut lui répondre et il peut recevoir lui-même les boutons ; quand le canal fonctionne de nouveau, la proposition prend alors fin pour tout le groupe. Une copie qui ne reçoit pas à temps l’écho de ses propres messages s’efface devant le candidat suivant et réessaie seule. Une copie dont le jeu refuse les messages garde sa priorité et réessaie seule, et les autres copies l’attendent.
 
-Chaque clic pose une marque hors combat. Si le joueur affiché sur un bouton change avant que vous ne relâchiez le clic, rien n’est posé et le bouton affiche le nouveau joueur. Si l’allié porte déjà une marque, ou si le symbole est déjà utilisé (y compris sur un ennemi mort) au moment où FT vérifie, cette marque est abandonnée pour toute la formation, même si le symbole se libère ensuite. Fermer la proposition, ou le rechargement, la reconnexion, le départ du joueur désigné ou la désactivation de l’option par celui-ci, y met fin pour tout le groupe. Si quelqu’un déplace ensuite le triangle sur un ennemi, il y reste.
+Chaque clic pose une marque hors combat. La place du haut est réservée au tank et peut rester vide tant qu’aucun tank n’a été choisi. Si seul le heal est proposé, vous pouvez le marquer en premier. Pour désigner ensuite le tank, faites un clic droit sur son portrait puis choisissez **FollowTank → Tank**. Le triangle vert peut alors apparaître à la place du haut.
+
+FT préserve la marque d’un allié qui en porte déjà une. Si son symbole est différent, vous pouvez désigner manuellement un autre membre sans marque pour ce rôle. Un symbole déjà pris ailleurs, y compris sur un ennemi mort, est passé pour le reste du groupe. Si quelqu’un déplace un triangle posé par FT, il y reste. Changer de destinataire pendant l’appui annule ce clic. Fermer la proposition, ou le rechargement, la reconnexion, le départ du joueur désigné ou la désactivation de l’option par celui-ci, y met fin pour tout le groupe.
 
 Dès la conversion en raid, les deux commandes de marquage disparaissent, même si le groupe compte encore cinq joueurs. Les marques posées restent en place. La case de ciblage et les repères sur les plaques alliées accessibles continuent de fonctionner en raid de 10, 20 ou 40. Repasser en groupe dans la même formation ne relance pas la proposition.
 
@@ -113,6 +121,10 @@ Tapez **`/ft`** pour afficher les poignées, même en solo. Déplacez la case pa
 ### Vérification de la bêta
 
 Le ciblage, les clics de marquage et les changements de groupe ont été testés en simulation avec l’interface du client Forever 1.60.1.71139. La réception des messages entre joueurs, les clics physiques, le rendu des données protégées en JcJ et la lisibilité, hors combat, de la marque actuelle d’un allié (nécessaire aux boutons de marquage) restent à confirmer en jeu. Si la case indique **Vérification du tank…**, le clic cible l’ennemi du tank retenu par le jeu à cet instant.
+
+### Feuille de route
+
+Permettre de choisir dans les **options de FollowTank** la marque de groupe par défaut de chaque rôle. Le tank et le heal auront chacun un sélecteur parmi les huit symboles de WoW. Les choix initiaux seront le triangle vert pour le tank et le losange rose pour le heal.
 
 ### Licence
 

@@ -18,16 +18,34 @@ local function candidate(mark)
             if not key then return end
             local allowed = CanBeRaidTarget(unit)
             if not canaccessvalue(allowed) or not allowed then return end
-            local current = GetRaidTargetIndex(unit)
-            local readable = canaccessvalue(current)
-            if readable and type(current) == "number" and current > 0 then return nil, nil, true end
             -- The client searches its marker assignments, including enemies
-            -- outside our nameplate set. Keep dead enemies' marks reserved.
+            -- outside our nameplate set. This test takes priority even when
+            -- the intended recipient is already wearing a different mark.
             local free = GetNextAvailableRaidTargetMarkerIndex(mark.index, false, false, false)
             if not canaccessvalue(free) or type(free) ~= "number" then return end
-            if free ~= mark.index then return nil, nil, true end
-            if readable and current == nil then return unit, key end
-            return
+            if free ~= mark.index then return nil, key, "symbol" end
+            local current = GetRaidTargetIndex(unit)
+            if not canaccessvalue(current) then return end
+            if current == mark.index then return nil, key, "symbol" end
+            if type(current) == "number" and current > 0 then return nil, key, "member" end
+            if current ~= nil then return end
+            local skips = ns.GetGroupMarkSkips()
+            if not skips or skips.members[key] then return end
+            if skips.roles[mark.role] and ns.GetRoleChoice(key) ~= mark.role then return end
+            return unit, key
+        end
+    end
+end
+
+local function recordConflict(role, key, conflict)
+    if not ns.CanOfferGroupMarks(role) then return end
+    if conflict == "symbol" then
+        ns.FinishGroupMarks(role)
+    else
+        local skips = ns.GetGroupMarkSkips()
+        if skips then
+            skips.members[key] = true
+            skips.roles[role] = true
         end
     end
 end
@@ -88,16 +106,18 @@ function ns.CreateGroupMarks(card)
     local rows = {}
     function refresh()
         local count = 0
-        local occupiedRoles = {}
+        local conflicts = {}
         if inParty() and ns.CanOfferGroupMarks() then
             title:SetText(ns.T("GROUP_MARKS_TITLE"))
             for i, mark in ipairs(marks) do
                 local row = rows[i]
-                local _, key, occupied = candidate(mark)
-                if occupied then occupiedRoles[#occupiedRoles + 1] = mark.role end
-                row.offered = key
-                row:SetShown(key ~= nil)
-                if key then
+                local unit, key, conflict = candidate(mark)
+                if conflict then
+                    conflicts[#conflicts + 1] = { role = mark.role, key = key, kind = conflict }
+                end
+                row.offered = unit and key
+                row:SetShown(unit ~= nil)
+                if unit then
                     row.caption:SetText(ns.T(mark.label))
                     row.member:SetText(key)
                     count = count + 1
@@ -112,8 +132,8 @@ function ns.CreateGroupMarks(card)
         end
         -- Finishing a role can synchronously refresh the panel and finish
         -- the other role. Publish only after rendering and only once.
-        for _, role in ipairs(occupiedRoles) do
-            if ns.CanOfferGroupMarks(role) then ns.FinishGroupMarks(role) end
+        for _, conflict in ipairs(conflicts) do
+            recordConflict(conflict.role, conflict.key, conflict.kind)
         end
     end
 
@@ -158,14 +178,20 @@ function ns.CreateGroupMarks(card)
         row:SetScript("PreClick", function(self, button, down)
             self:SetAttribute("*type1", nil)
             self:SetAttribute("unit", nil)
-            self.attempted = nil
+            self.attempted, self.skipped = nil, nil
             if down or button ~= "LeftButton" or not self:IsVisible() or not self.pressed then return end
             if not inParty() or not ns.CanOfferGroupMarks(mark.role) then return end
-            local unit, key, occupied = candidate(mark)
-            -- An occupied ally or symbol spends the role. A changed recipient
-            -- does not: nothing is placed and PostClick shows the new one.
-            self.attempted = occupied
-            if not unit or key ~= self.pressed or key ~= self.offered then return end
+            local unit, key, conflict = candidate(mark)
+            if conflict == "symbol" then
+                self.attempted = true
+                return
+            end
+            if key ~= self.pressed or key ~= self.offered then return end
+            if conflict == "member" then
+                self.skipped = key
+                return
+            end
+            if not unit then return end
             self.attempted = true
             -- This is a last-moment check, not an atomic server reservation
             -- against a simultaneous mark from another player.
@@ -177,9 +203,11 @@ function ns.CreateGroupMarks(card)
             self:SetAttribute("unit", nil)
             self.pressed = nil
             if self.attempted then
-                self.attempted = nil
                 ns.FinishGroupMarks(mark.role)
+            elseif self.skipped then
+                recordConflict(mark.role, self.skipped, "member")
             end
+            self.attempted, self.skipped = nil, nil
             refresh()
         end)
     end
