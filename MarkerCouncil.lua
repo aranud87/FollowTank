@@ -9,11 +9,12 @@ local ranks = { TANK = 1, HEALER = 2 }
 local listeners = {}
 local session, round, members, aliases, me, channel, signature
 local loggedIn, registered, open, initialRoster = false, false, false, true
-local lastOffer, generation, retryPending = 0, 0, false
+local lastOffer, generation, retryPending, retryDelay = 0, 0, false, 0
 -- The session table for which this client broadcast its commit ("O"). It is
 -- never persisted: after a reload the client no longer holds a commit.
 local claimed
 local groupIDs, departed = {}, {}
+local refresh
 
 local function merged(a, b)
     if b == 0 or a == b then return a end
@@ -35,7 +36,9 @@ local function groupChannel()
 end
 
 local function available()
-    return open and round and round.echo and not round.failed and session and not session.raid
+    -- An open offer stays usable while a roster change restarts the round:
+    -- the echo only gates claiming, and a broken channel still fails the round.
+    return open and round and not round.failed and session and not session.raid
         and session.owner == me and session.done ~= 3 and ns.IsGroupMarkingEnabled()
         and groupChannel() == channel and not restricted()
 end
@@ -67,18 +70,31 @@ local function saveNew()
     FollowTankCharacterDB.markerCouncil = session
 end
 
-local function fail()
-    if not round then return end
-    round.failed = true
-    if open then session.done = 3 end
-    open = false
+local send
+
+-- A failure suspends this client; it never spends the offer. With withdraw,
+-- first tell peers that this copy no longer competes, so that the next
+-- candidate is not blocked by a silent better rank. The round retries later.
+local function fail(withdraw)
+    local r = round
+    if not r or r.failed then return end
+    if withdraw and r.rank > 0 then
+        r.rank = 0
+        send("P")
+        if r.failed then return end
+    end
+    r.failed = true
     notify()
+    retryDelay = math.min(retryDelay > 0 and retryDelay * 2 or 10, 300)
+    C_Timer.After(retryDelay, function()
+        if r == round and r.failed then refresh(true) end
+    end)
 end
 
 -- H asks existing clients for their status. P replies (coalesced for a burst
 -- of joins). C claims after discovery, O commits after a second quiet period.
 -- D distributes decisions; every later H/P also carries the saved decisions.
-local function send(kind, owner)
+function send(kind, owner)
     if not round or round.failed then return false end
     if restricted() then fail(); return false end
     local payload = table.concat({ kind, round.serial, round.rank, session.done, round.guid, owner or session.owner or "" }, "|")
@@ -135,12 +151,12 @@ local function observe(r)
         if not send("C") then return end
         C_Timer.After(1.5, function()
             if revision ~= r.revision or not canClaim(r) then return end
-            if not r.confirmed then fail(); return end
+            if not r.confirmed then fail(true); return end
             r.committing = true
             if send("O", me) then
                 claimed = session
                 C_Timer.After(2, function()
-                    if r == round and r.committing and not open and not session.owner and session.done ~= 3 then fail() end
+                    if r == round and r.committing and not open and not session.owner and session.done ~= 3 then fail(true) end
                 end)
             end
         end)
@@ -159,8 +175,8 @@ end
 
 local function receive(receivedPrefix, payload, distribution, sender)
     local r = round
-    if not r or r.failed or restricted() or not canaccessvalue(receivedPrefix) or not canaccessvalue(distribution)
-        or receivedPrefix ~= prefix or distribution ~= channel then return end
+    if not r or r.failed or not canaccessvalue(receivedPrefix) or receivedPrefix ~= prefix then return end
+    if restricted() or not canaccessvalue(distribution) or distribution ~= channel then return end
     if not canaccessvalue(payload) or not canaccessvalue(sender) then fail(); return end
     if type(payload) ~= "string" or type(sender) ~= "string" or #payload > 255 then return end
     local kind, serial, rank, done, guid, owner = payload:match("^([HPCOD])|(%d+)|([0-3])|([0-3])|([%w%-]*)|([^|]*)$")
@@ -191,7 +207,7 @@ local function receive(receivedPrefix, payload, distribution, sender)
         if kind == "O" then
             if owner == me and claimed == session and not open and session.done ~= 3
                 and (not session.owner or session.owner == me) then
-                session.owner, open = me, true
+                session.owner, open, retryDelay = me, true, 0
                 notify()
             end
             return
@@ -206,6 +222,8 @@ local function receive(receivedPrefix, payload, distribution, sender)
         return
     end
     serial = tonumber(serial)
+    -- A client restarted without saved state (crash) counts again from 1.
+    if kind == "H" then r.versions[sender] = nil end
     if r.versions[sender] and serial < r.versions[sender] then return end
     r.versions[sender] = serial
     if kind == "O" and owner ~= sender then return end
@@ -256,7 +274,7 @@ local function addAliases(map, unit, name)
     end
 end
 
-local function refresh(retry)
+function refresh(retry)
     if not loggedIn then return end
     if not IsInGroup() then
         stopRound(true)
@@ -264,14 +282,23 @@ local function refresh(retry)
     end
     if not session then saveNew() end
     if IsInRaid() or IsInRaid(LE_PARTY_CATEGORY_HOME) or IsInRaid(LE_PARTY_CATEGORY_INSTANCE) then
+        if not IsInRaid(LE_PARTY_CATEGORY_HOME) and IsInGroup(LE_PARTY_CATEGORY_HOME)
+            and IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then
+            -- A battleground or raid finder joined from a party only suspends
+            -- that party's offer.
+            stopRound(true)
+            return
+        end
+        -- This raid is the formation, even right after a reload.
         session.raid, session.done = true, 3
+        initialRoster = false
         stopRound()
         return
     end
     local distribution = groupChannel()
     if not registered or not distribution or restricted() then
-        if open then session.done = 3 end
-        stopRound()
+        -- Lost or blocked channel (lockdown, dual membership): suspend only.
+        stopRound(true)
         return
     end
     local names, roster, senderNames, player, hasRole = {}, {}, {}, nil, false
@@ -307,7 +334,6 @@ local function refresh(retry)
         if session.owner == player then session.done = 3 end
         initialRoster = false
     end
-    if session.raid then stopRound(); return end
     local guid = groupIDs[category] or (session.category == category and session.guid) or ""
     session.category, session.guid = category, guid ~= "" and guid or nil
     session.members = roster
@@ -316,10 +342,17 @@ local function refresh(retry)
     local key = table.concat(names, "|") .. ":" .. distribution .. ":" .. rank .. ":" .. guid
     aliases = senderNames
     if key == signature and not (retry and round and round.failed) then return end
+    if key ~= signature then retryDelay = 0 end
     signature, members, me, channel = key, roster, player, distribution
     session.serial = (session.serial or 0) + 1
     round = { serial = session.serial, rank = rank, peers = {}, versions = {}, revision = 0, guid = guid }
     local r = round
+    if session.raid then
+        -- After a raid, never announce, but answer a newcomer's H with the
+        -- closed state so that it cannot reopen this formation.
+        notify()
+        return
+    end
     if session.owner and not members[session.owner] then
         session.owner = nil
         close()
@@ -331,7 +364,7 @@ local function refresh(retry)
     -- If the server accepts but doesn't deliver messages to this client,
     -- don't assume everyone else lacks FollowTank.
     C_Timer.After(5, function()
-        if r == round and not r.echo then fail() end
+        if r == round and not r.echo then fail(true) end
     end)
     notify()
 end
