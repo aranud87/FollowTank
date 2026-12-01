@@ -4,17 +4,17 @@
 ## Author: aranud87
 ## X-License: MIT
 ## IconTexture: Interface\AddOns\FollowTank\FollowTankIcon.tga
-## Notes: The tank's target, your threat, and group role markers.
-## Notes-frFR: Cible du tank, menace personnelle et repères de groupe.
-## Notes-deDE: Ziel des Tanks, eigene Bedrohung und Rollenmarkierungen.
-## Notes-itIT: Bersaglio del tank, minaccia personale e indicatori di ruolo.
-## Notes-esES: Objetivo del tanque, amenaza personal y marcadores de rol.
-## Notes-esMX: Objetivo del tanque, amenaza personal y marcadores de rol.
-## Notes-ptBR: Alvo do tanque, sua ameaça e marcadores de função.
-## Notes-ruRU: Цель танка, ваш уровень угрозы и метки ролей группы.
-## Notes-koKR: 탱커의 대상, 내 위협 수준, 탱커와 힐러의 이름표 표식.
-## Notes-zhCN: 坦克的目标、你的威胁值和队伍职责标记。
-## Notes-zhTW: 顯示坦克的目標、你的威脅值，以及坦克與補師的標記。
+## Notes: Tank's target, your threat, nameplate role icons and optional party markers for the tank and healer.
+## Notes-frFR: Cible du tank, menace personnelle, repères de rôle et marques de groupe facultatives pour le tank et le heal.
+## Notes-deDE: Ziel des Tanks, eigene Bedrohung, Rollensymbole auf Namensplaketten und optionale Gruppenmarkierungen für Tank und Heiler.
+## Notes-itIT: Bersaglio del tank, minaccia personale, indicatori di ruolo e simboli di gruppo facoltativi per il tank e il guaritore.
+## Notes-esES: Objetivo del tanque, amenaza personal, indicadores de rol y marcas de grupo opcionales para el tanque y el sanador.
+## Notes-esMX: Objetivo del tanque, amenaza personal, indicadores de rol y marcas de grupo opcionales para el tanque y el sanador.
+## Notes-ptBR: Alvo do tanque, sua ameaça, ícones de função e marcadores de grupo opcionais para o tanque e o curador.
+## Notes-ruRU: Цель танка, ваш уровень угрозы, значки ролей и необязательные метки группы для танка и лекаря.
+## Notes-koKR: 탱커의 대상, 내 위협 수준, 탱커와 힐러의 이름표 표식 및 선택적인 파티 징표.
+## Notes-zhCN: 坦克的目标、你的威胁值、姓名板职责图标，以及可选的坦克和治疗小队标记。
+## Notes-zhTW: 顯示坦克的目標、你的威脅值、名條上的職責圖示，以及可選用的坦克與補師小隊標記。
 ## Version: 1.0.0-beta
 ## SavedVariables: FollowTankDB
 ## SavedVariablesPerCharacter: FollowTankCharacterDB

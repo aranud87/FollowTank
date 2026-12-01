@@ -25,10 +25,10 @@ The **border** shows your threat against the displayed enemy. **Green** means lo
 
 ## Choose who to follow
 
-By default, FollowTank follows the first eligible tank in group order. To override a role, right-click a group member's portrait or unit frame, open **FollowTank**, and choose **Tank**, **Healer**, **DPS**, or **Automatic**. Choosing **DPS** excludes that member from tank tracking and role markers, even if the game assigns them another role. **Automatic** restores the role reported by the game.
+By default, FollowTank follows the first eligible tank in group order. To override a role, right-click a group member's portrait or unit frame, open **FollowTank**, and choose **Tank**, **Healer**, **DPS**, or **Automatic**. Choosing **DPS** excludes that member from tank tracking and nameplate role icons, even if the game assigns them another role. **Automatic** restores the role reported by the game.
 
 - **In a party**, FollowTank tracks at most one tank and one healer. Choosing a new player for either role replaces your previous choice for that role. If the tank you picked leaves, the frame waits for their return.
-- **In a raid**, several tanks and healers can have markers. The single target frame follows your most recently chosen tank who is present. If they leave, it follows the next tank in your priority order. Choose **Tank** again on a member to move them to the top.
+- **In a raid**, several tanks and healers can have nameplate role icons. The single target frame follows your most recently chosen tank who is present. If they leave, it follows the next tank in your priority order. Choose **Tank** again on a member to move them to the top.
 
 Role choices are saved per character. A change requested in combat takes effect when combat ends. Use `/ft auto` to clear all your manual tank choices, including absent players. Your healer and DPS choices are preserved.
 
@@ -42,7 +42,7 @@ The offer only works where the game allows addon messages. Inside dungeons, raid
 
 Each click places one marker outside combat. If the player shown on a button changes before you release it, nothing is placed and the button shows the new player. If the ally already has a mark, or the symbol is already in use when FollowTank checks (including on a dead enemy), that mark is skipped for the rest of this group, even if the symbol is freed later. Dismissing the offer, or the designated player reloading, reconnecting, leaving the party or turning the option off, ends it for everyone in the group. If someone moves the triangle to an enemy later, it stays there.
 
-Converting to a raid ends the offer, even with five people still present. Existing marks stay where the group put them. The tank's target frame and the indicators on accessible friendly nameplates continue to work in raids of 10, 20 or 40. Returning to a party within the same group does not open another offer.
+Converting to a raid ends the offer, even with five people still present. Existing marks stay where the group put them. The tank's target frame and the role icons on accessible friendly nameplates continue to work in raids of 10, 20 or 40. Returning to a party within the same group does not open another offer.
 
 ## Nameplates and settings
 
