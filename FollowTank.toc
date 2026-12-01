@@ -28,5 +28,7 @@ Threat.lua
 Layout.lua
 Editor.lua
 Settings.lua
+MarkerCouncil.lua
+GroupMarks.lua
 Core.lua
 Plates.lua

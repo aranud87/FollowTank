@@ -24,6 +24,16 @@ function ns.InitializeMarkerSize()
     setMarkerSize(markerDiameters[saved] and saved or "medium")
 end
 
+function ns.IsGroupMarkingEnabled()
+    return type(FollowTankCharacterDB) == "table" and FollowTankCharacterDB.partyMarking ~= false
+end
+
+local function setGroupMarking(enabled)
+    if enabled == ns.IsGroupMarkingEnabled() then return end
+    FollowTankCharacterDB.partyMarking = enabled
+    ns.RefreshMarkerCouncil()
+end
+
 function ns.RegisterOptions(layout, setLocked, resetLayout)
     local panel = CreateFrame("Frame")
     panel:Hide()
@@ -71,6 +81,13 @@ function ns.RegisterOptions(layout, setLocked, resetLayout)
             root:CreateRadio(ns.T("MARKER_SIZE_" .. choice:upper()), sizeSelected, setMarkerSize, choice)
         end
     end)
+    local function markingSelected(enabled)
+        return ns.IsGroupMarkingEnabled() == enabled
+    end
+    local marksLabel, marksMenu = addDropdown(sizeMenu, function(_, root)
+        root:CreateRadio(ns.T("GROUP_MARKS_ON"), markingSelected, setGroupMarking, true)
+        root:CreateRadio(ns.T("GROUP_MARKS_OFF"), markingSelected, setGroupMarking, false)
+    end)
 
     local function refreshLock()
         lock:SetEnabled(not layout.locked)
@@ -86,9 +103,11 @@ function ns.RegisterOptions(layout, setLocked, resetLayout)
         reset:SetText(ns.T("SETTINGS_RESET"))
         language:SetText(ns.T("SETTINGS_LANGUAGE"))
         sizeLabel:SetText(ns.T("SETTINGS_MARKER_SIZE"))
+        marksLabel:SetText(ns.T("SETTINGS_GROUP_MARKS"))
         refreshLock()
         languageMenu:GenerateMenu()
         sizeMenu:GenerateMenu()
+        marksMenu:GenerateMenu()
     end
 
     edit:SetScript("OnClick", function()

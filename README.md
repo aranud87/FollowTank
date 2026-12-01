@@ -32,6 +32,16 @@ By default, FollowTank follows the first eligible tank in group order. To overri
 
 Role choices are saved per character. A change requested in combat takes effect when combat ends. Use `/ft auto` to clear all your manual tank choices, including absent players. Your healer and DPS choices are preserved.
 
+## Mark the tank and healer in a party
+
+In a party of 2–5, FollowTank can offer a **green triangle for the tank** and a **pink diamond for the healer**. These WoW target markers are visible above the players to the whole party, including people who don't use FollowTank. You can turn the offer off for your character under **Esc → Options → AddOns → FollowTank**.
+
+Compatible copies announce their presence over WoW's addon channel. Once they choose a player, that player sees the buttons next to the expanded target frame. Priority goes to a tank with FollowTank, then a healer, then another member. Open the frame with the small shield if it is collapsed. If the game blocks addon messages or a copy cannot confirm its own messages, it keeps the offer hidden.
+
+Each click places one marker outside combat. FollowTank skips players who already have a mark and symbols already in use. Dismiss the offer to skip the remaining marks. If someone moves the triangle to an enemy later, it stays there.
+
+Converting to a raid ends the offer, even with five people still present. Existing marks stay where the group put them. The tank's target frame and the indicators on accessible friendly nameplates continue to work in raids of 10, 20 or 40. Returning to a party within the same group does not open another offer.
+
 ## Nameplates and settings
 
 Enable **friendly nameplates** in WoW to see a shield with a health ring over the tank and a healing cross with a mana ring over the healer. If the game doesn't supply the resource, the icon appears on its own. In instances where Forever restricts friendly nameplates, you can still use the target frame.
@@ -42,7 +52,7 @@ Type **`/ft`** to show the editing handles, even while solo. Drag the top bar to
 
 ## Beta testing
 
-Secure targeting, group changes, and combat transitions were tested in simulation using the interface code from Forever build 1.60.1.71139. Physical clicks immediately after a tank change and the display of restricted PvP data still need in-game verification. If the frame shows **Checking tank…**, clicking selects the enemy of the tank the game identifies at that moment.
+Targeting, marker clicks and group changes were tested in simulation using the interface code from Forever build 1.60.1.71139. In-game checks are still needed for delivery between players, physical clicks and the display of restricted PvP data. If the frame shows **Checking tank…**, clicking selects the enemy of the tank the game identifies at that moment.
 
 ## License
 
@@ -78,6 +88,16 @@ Par défaut, FollowTank suit le premier tank admissible dans l’ordre du groupe
 
 Les choix sont mémorisés par personnage. Une modification demandée en combat prend effet à sa fin. La commande `/ft auto` efface toutes vos désignations de tank, y compris celles des absents, et conserve vos choix Heal et DPS.
 
+### Marquer le tank et le heal en groupe
+
+En groupe de 2 à 5, FollowTank peut proposer un **triangle vert sur le tank** et un **losange rose sur le heal**. Ces marqueurs de WoW sont visibles au-dessus des personnages pour tout le groupe, y compris les joueurs qui n’ont pas FollowTank. Vous pouvez désactiver la proposition pour votre personnage sous **Échap → Options → AddOns → FollowTank**.
+
+Les copies compatibles se signalent sur le canal d’addons de WoW. Le joueur désigné voit les boutons à côté de la case de ciblage dépliée. La priorité va au tank équipé de FT, puis au heal, puis à un autre membre. Si la case est repliée, cliquez sur le petit bouclier pour l’ouvrir. Lorsque le jeu bloque les messages entre addons ou qu’une copie ne reçoit pas l’écho de ses propres messages, elle garde la proposition masquée.
+
+Chaque clic pose une marque hors combat. FT préserve les marques déjà portées par les alliés et les symboles utilisés ailleurs. Fermez la proposition pour passer les marques restantes. Si quelqu’un déplace ensuite le triangle sur un ennemi, il y reste.
+
+Dès la conversion en raid, les deux commandes de marquage disparaissent, même si le groupe compte encore cinq joueurs. Les marques posées restent en place. La case de ciblage et les repères sur les plaques alliées accessibles continuent de fonctionner en raid de 10, 20 ou 40. Repasser en groupe dans la même formation ne relance pas la proposition.
+
 ### Repères et réglages
 
 Activez les **plaques de noms alliées** dans WoW pour voir le bouclier du tank et son anneau de vie, ainsi que la croix du heal et son anneau de mana. L’icône apparaît seule quand sa ressource est indisponible. Dans les instances où Forever protège les plaques alliées, la case flottante reste accessible.
@@ -88,7 +108,7 @@ Tapez **`/ft`** pour afficher les poignées, même en solo. Déplacez la case pa
 
 ### Vérification de la bêta
 
-Le ciblage sécurisé, les changements de groupe et les transitions en combat ont été testés en simulation avec l’interface du client Forever 1.60.1.71139. Le clic physique après un changement de tank et le rendu des données protégées en JcJ restent à confirmer en jeu. Si la case indique **Vérification du tank…**, le clic cible l’ennemi du tank retenu par le jeu à cet instant.
+Le ciblage, les clics de marquage et les changements de groupe ont été testés en simulation avec l’interface du client Forever 1.60.1.71139. La réception des messages entre joueurs, les clics physiques et le rendu des données protégées en JcJ restent à confirmer en jeu. Si la case indique **Vérification du tank…**, le clic cible l’ennemi du tank retenu par le jeu à cet instant.
 
 ### Licence
 

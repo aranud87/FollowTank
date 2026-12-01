@@ -1,0 +1,195 @@
+local _, ns = ...
+
+local marks = {
+    { role = "TANK", index = 4, label = "GROUP_MARK_TANK" },
+    { role = "HEALER", index = 3, label = "GROUP_MARK_HEALER" },
+}
+local slots = { "player", "party1", "party2", "party3", "party4" }
+
+local function inParty()
+    return not InCombatLockdown() and IsInGroup() and not IsInRaid()
+end
+
+local function candidate(mark)
+    if not inParty() or not ns.CanOfferGroupMarks(mark.role) then return end
+    for _, unit in ipairs(slots) do
+        if ns.GetDisplayRole(unit) == mark.role then
+            local key = ns.GetMemberKey(unit)
+            if not key then return end
+            local allowed = CanBeRaidTarget(unit)
+            if not canaccessvalue(allowed) or not allowed then return end
+            local current = GetRaidTargetIndex(unit)
+            local readable = canaccessvalue(current)
+            if readable and type(current) == "number" and current > 0 then return nil, nil, true end
+            -- The client searches its marker assignments, including enemies
+            -- outside our nameplate set. Keep dead enemies' marks reserved.
+            local free = GetNextAvailableRaidTargetMarkerIndex(mark.index, false, false, false)
+            if not canaccessvalue(free) or type(free) ~= "number" then return end
+            if free ~= mark.index then return nil, nil, true end
+            if readable and current == nil then return unit, key end
+            return
+        end
+    end
+end
+
+local function label(parent, font)
+    local text = parent:CreateFontString(nil, "OVERLAY", font)
+    text:SetJustifyH("LEFT")
+    text:SetWordWrap(false)
+    return text
+end
+
+function ns.CreateGroupMarks(card)
+    local panel = CreateFrame("Frame", nil, card)
+    panel:SetWidth(244)
+    panel:SetClampedToScreen(true)
+    panel:Hide()
+    local background = panel:CreateTexture(nil, "BACKGROUND")
+    background:SetAllPoints()
+    background:SetColorTexture(0.045, 0.073, 0.095, 0.98)
+    local title = label(panel, "GameFontNormalSmall")
+    title:SetPoint("TOPLEFT", 8, -6)
+    local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
+    close:SetSize(22, 22)
+    close:SetPoint("TOPRIGHT", 0, 0)
+    close:SetScript("OnClick", function()
+        if inParty() and ns.CanOfferGroupMarks() then ns.FinishGroupMarks() end
+    end)
+    close:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(ns.T("GROUP_MARKS_CLOSE"))
+        GameTooltip:Show()
+    end)
+    close:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    local above
+    local function place()
+        local bottom = card:GetBottom()
+        if not bottom then return end
+        local needsAbove = bottom < panel:GetHeight() + 16
+        if needsAbove == above then return end
+        above = needsAbove
+        panel:ClearAllPoints()
+        if above then
+            panel:SetPoint("BOTTOM", card, "TOP", 0, 30) -- clear the editor's move/lock buttons
+        else
+            panel:SetPoint("TOP", card, "BOTTOM", 0, -16) -- clear its resize handle
+        end
+    end
+    panel:SetScript("OnUpdate", place)
+
+    local rows = {}
+    local function refresh()
+        local count = 0
+        local occupiedRoles = {}
+        if inParty() and ns.CanOfferGroupMarks() then
+            title:SetText(ns.T("GROUP_MARKS_TITLE"))
+            for i, mark in ipairs(marks) do
+                local row = rows[i]
+                local _, key, occupied = candidate(mark)
+                if occupied then occupiedRoles[#occupiedRoles + 1] = mark.role end
+                row.offered = key
+                row:SetShown(key ~= nil)
+                if key then
+                    row:ClearAllPoints()
+                    row:SetPoint("TOPLEFT", panel, "TOPLEFT", 4, -22 - 38 * count)
+                    row.caption:SetText(ns.T(mark.label))
+                    row.member:SetText(key)
+                    count = count + 1
+                end
+            end
+        end
+        if count == 0 then
+            panel:Hide()
+        else
+            panel:SetHeight(26 + count * 38)
+            place()
+            panel:Show()
+        end
+        -- Finishing a role can synchronously refresh the panel and finish
+        -- the other role. Publish only after rendering and only once.
+        for _, role in ipairs(occupiedRoles) do
+            if ns.CanOfferGroupMarks(role) then ns.FinishGroupMarks(role) end
+        end
+    end
+
+    for i, mark in ipairs(marks) do
+        -- Blizzard's template runs SecureActionButton_OnClick only outside
+        -- combat. Its native "set-unmarked" action also checks the ally's
+        -- current mark. No stale unit or action is armed between clicks.
+        local row = CreateFrame("Button", nil, panel, "InsecureActionButtonTemplate")
+        rows[i] = row
+        row:SetSize(236, 36)
+        row:SetPropagateMouseClicks(false)
+        row:RegisterForClicks("LeftButtonUp")
+        row:SetAttribute("useOnKeyDown", false)
+        row:SetAttribute("action", "set-unmarked")
+        row:SetAttribute("marker", mark.index)
+        local highlight = row:CreateTexture(nil, "HIGHLIGHT")
+        highlight:SetAllPoints()
+        highlight:SetColorTexture(0.20, 0.35, 0.40, 0.55)
+        local icon = row:CreateTexture(nil, "ARTWORK")
+        icon:SetSize(23, 23)
+        icon:SetPoint("LEFT", 5, 0)
+        icon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_" .. mark.index)
+        row.caption = label(row, "GameFontHighlightSmall")
+        row.caption:SetPoint("TOPLEFT", 34, -3)
+        row.caption:SetPoint("TOPRIGHT", -4, -3)
+        row.member = label(row, "GameFontNormal")
+        row.member:SetPoint("BOTTOMLEFT", 34, 3)
+        row.member:SetPoint("BOTTOMRIGHT", -4, 3)
+        row:SetScript("OnEnter", function(self)
+            if self.offered then
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                GameTooltip:SetText(self.offered)
+                GameTooltip:Show()
+            end
+        end)
+        row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        row:SetScript("OnMouseDown", function(self, button)
+            self.pressed = button == "LeftButton" and self.offered or nil
+        end)
+        row:SetScript("OnHide", function(self) self.pressed = nil end)
+        row:SetScript("PreClick", function(self, button, down)
+            self:SetAttribute("*type1", nil)
+            self:SetAttribute("unit", nil)
+            self.attempted = nil
+            if down or button ~= "LeftButton" or not self:IsVisible() or not self.pressed then return end
+            if not inParty() or not ns.CanOfferGroupMarks(mark.role) then return end
+            local unit, key, occupied = candidate(mark)
+            self.attempted = occupied or unit ~= nil
+            if not unit or key ~= self.pressed or key ~= self.offered then return end
+            -- This is a last-moment check, not an atomic server reservation
+            -- against a simultaneous mark from another player.
+            self:SetAttribute("unit", unit)
+            self:SetAttribute("*type1", "raidtarget")
+        end)
+        row:SetScript("PostClick", function(self)
+            self:SetAttribute("*type1", nil)
+            self:SetAttribute("unit", nil)
+            self.pressed = nil
+            if self.attempted then
+                self.attempted = nil
+                ns.FinishGroupMarks(mark.role)
+            end
+            refresh()
+        end)
+    end
+
+    for _, event in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "GROUP_ROSTER_UPDATE",
+        "RAID_TARGET_UPDATE", "PLAYER_ROLES_ASSIGNED", "ROLE_CHANGED_INFORM", "UNIT_NAME_UPDATE",
+        "ADDON_RESTRICTION_STATE_CHANGED", "PLAYER_ENTERING_WORLD" }) do
+        panel:RegisterEvent(event)
+    end
+    panel:SetScript("OnEvent", function(_, event)
+        if event == "ADDON_RESTRICTION_STATE_CHANGED" then
+            C_Timer.After(0, refresh)
+        else
+            refresh()
+        end
+    end)
+    ns.OnRolesChanged(refresh)
+    ns.OnLanguageChanged(refresh)
+    ns.OnMarkerOfferChanged(refresh)
+    refresh()
+end

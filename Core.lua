@@ -244,6 +244,7 @@ local function initializeCard()
     local category = ns.RegisterOptions(layout, setLocked, resetLayout)
     ns.CreateOptionsButton(frame, header.button, category)
     local shield = ns.CreateGroupVisibility(frame, header.button)
+    ns.CreateGroupMarks(frame)
     -- OnShow on the card itself runs before its secure roster children.
     -- Read their new slots after the shield has finished opening the card.
     shield:HookScript("OnClick", refreshDisplay)

@@ -95,9 +95,29 @@ function ns.GetRoleChoice(key)
     return choiceFor(FollowTankCharacterDB.roles, key, IsInRaid())
 end
 
+local function rosterSlotForPlate(unit, raid)
+    if raid then
+        local index = UnitInRaid(unit)
+        if canaccessvalue(index) and index then return "raid" .. index end
+        return
+    end
+    for _, slot in ipairs(partyUnits) do
+        if UnitExists(slot) and C_Secrets.CanCompareUnitTokens(slot, unit) then
+            local same = UnitIsUnit(slot, unit)
+            if canaccessvalue(same) and same then return slot end
+        end
+    end
+end
+
 function ns.GetDisplayRole(unit)
     if not applied or not ns.IsGroupPlayer(unit) then return end
     local raid, key = IsInRaid(), fullName(unit)
+    -- A public nameplate can have only a first name while its party/raid
+    -- slot already has a usable identity. Never match on the first name.
+    if not key and unit:match("^nameplate%d+$") then
+        local slot = rosterSlotForPlate(unit, raid)
+        if slot then unit, key = slot, fullName(slot) end
+    end
     local choice = choiceFor(applied, key, raid)
     if choice ~= "AUTO" then return choice end
     local native = UnitGroupRolesAssigned(unit)

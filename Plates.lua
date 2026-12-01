@@ -176,8 +176,9 @@ events:SetScript("OnEvent", function(_, event, unit)
             and (markersByUnit[unit] or ns.IsGroupPlayer(unit)) then
             refreshNextFrame()
         end
-    elseif event == "ADDON_RESTRICTION_STATE_CHANGED" then
-        -- The new restriction is in force after this event returns.
+    elseif event == "ADDON_RESTRICTION_STATE_CHANGED" or event == "ROLE_CHANGED_INFORM"
+        or event == "PLAYER_ROLES_ASSIGNED" then
+        -- Role data and plate restrictions can change after the event returns.
         refreshNextFrame()
     else
         refreshVisible()
