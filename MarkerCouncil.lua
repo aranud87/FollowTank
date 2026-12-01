@@ -194,7 +194,16 @@ local function receive(receivedPrefix, payload, distribution, sender)
         elseif r.guid == "" and (kind == "H" or kind == "P") then
             -- A client first loaded mid-party might have missed GROUP_JOINED.
             -- Confirm presence afresh using the epoch advertised by a member.
-            r.guid = guid
+            groupIDs[session.category] = guid
+            if session.guid and session.guid ~= guid then
+                -- The saved session was another group of the same players
+                -- (a snapshot from before a crash): start a new formation.
+                stopRound()
+                saveNew()
+                refresh()
+                return
+            end
+            session.guid, r.guid = guid, guid
             send("H")
             return
         end
@@ -217,6 +226,13 @@ local function receive(receivedPrefix, payload, distribution, sender)
             r.echo = true
             observe(r)
             notify()
+            -- Double the delay only for consecutive failures: a round that
+            -- stays healthy for the current delay starts the backoff afresh.
+            if retryDelay > 0 then
+                C_Timer.After(retryDelay, function()
+                    if r == round and not r.failed then retryDelay = 0 end
+                end)
+            end
         elseif kind == "C" and r.claiming then r.confirmed = true
         end
         return
@@ -317,6 +333,12 @@ function refresh(retry)
     if not player or #names ~= GetNumGroupMembers() then stopRound(true); return end
     table.sort(names)
     local category = distribution == "PARTY" and LE_PARTY_CATEGORY_HOME or LE_PARTY_CATEGORY_INSTANCE
+    if session.category and session.category ~= category then
+        -- A suspended party offer never moves into a dungeon-finder group,
+        -- nor the reverse: the other category is another formation.
+        stopRound()
+        saveNew()
+    end
     if initialRoster then
         -- Joining another party while logged out may produce no GROUP_LEFT.
         -- Use a native group GUID when both are known, or overlap with a
@@ -334,8 +356,11 @@ function refresh(retry)
         if session.owner == player then session.done = 3 end
         initialRoster = false
     end
-    local guid = groupIDs[category] or (session.category == category and session.guid) or ""
-    session.category, session.guid = category, guid ~= "" and guid or nil
+    -- Announce only a group id seen by this Lua state. A saved id can belong
+    -- to an earlier group of the same players (a snapshot from before a crash).
+    local guid = groupIDs[category] or ""
+    session.guid = groupIDs[category] or (session.category == category and session.guid) or nil
+    session.category = category
     session.members = roster
     local role = UnitGroupRolesAssigned("player")
     local rank = ns.IsGroupMarkingEnabled() and hasRole and (canaccessvalue(role) and ranks[role] or 3) or 0
@@ -348,8 +373,11 @@ function refresh(retry)
     round = { serial = session.serial, rank = rank, peers = {}, versions = {}, revision = 0, guid = guid }
     local r = round
     if session.raid then
-        -- After a raid, never announce, but answer a newcomer's H with the
-        -- closed state so that it cannot reopen this formation.
+        -- After a raid, never compete, but state on every round that this
+        -- formation is closed (done = 3) so that a newcomer cannot reopen it.
+        -- A message naming a departed owner would be dropped by the newcomer.
+        if session.owner and not members[session.owner] then session.owner = nil end
+        send("H")
         notify()
         return
     end
