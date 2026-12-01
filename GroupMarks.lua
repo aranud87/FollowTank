@@ -42,7 +42,12 @@ end
 function ns.CreateGroupMarks(card)
     local panel = CreateFrame("Frame", nil, card)
     panel:SetWidth(244)
+    -- Each mark keeps its slot and the panel its height: finishing one row
+    -- never slides the other row under the cursor or flips the panel.
+    panel:SetHeight(26 + #marks * 38)
     panel:SetClampedToScreen(true)
+    -- An emptied slot must not let a quick second click reach the world.
+    panel:EnableMouse(true)
     panel:Hide()
     local background = panel:CreateTexture(nil, "BACKGROUND")
     background:SetAllPoints()
@@ -52,8 +57,10 @@ function ns.CreateGroupMarks(card)
     local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
     close:SetSize(22, 22)
     close:SetPoint("TOPRIGHT", 0, 0)
+    local refresh
     close:SetScript("OnClick", function()
-        if inParty() and ns.CanOfferGroupMarks() then ns.FinishGroupMarks() end
+        if inParty() and ns.CanOfferGroupMarks() and ns.FinishGroupMarks() then return end
+        refresh() -- The offer is gone (combat, raid...): drop the stale panel.
     end)
     close:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -79,7 +86,7 @@ function ns.CreateGroupMarks(card)
     panel:SetScript("OnUpdate", place)
 
     local rows = {}
-    local function refresh()
+    function refresh()
         local count = 0
         local occupiedRoles = {}
         if inParty() and ns.CanOfferGroupMarks() then
@@ -91,8 +98,6 @@ function ns.CreateGroupMarks(card)
                 row.offered = key
                 row:SetShown(key ~= nil)
                 if key then
-                    row:ClearAllPoints()
-                    row:SetPoint("TOPLEFT", panel, "TOPLEFT", 4, -22 - 38 * count)
                     row.caption:SetText(ns.T(mark.label))
                     row.member:SetText(key)
                     count = count + 1
@@ -102,7 +107,6 @@ function ns.CreateGroupMarks(card)
         if count == 0 then
             panel:Hide()
         else
-            panel:SetHeight(26 + count * 38)
             place()
             panel:Show()
         end
@@ -120,6 +124,7 @@ function ns.CreateGroupMarks(card)
         local row = CreateFrame("Button", nil, panel, "InsecureActionButtonTemplate")
         rows[i] = row
         row:SetSize(236, 36)
+        row:SetPoint("TOPLEFT", panel, "TOPLEFT", 4, -22 - 38 * (i - 1))
         row:SetPropagateMouseClicks(false)
         row:RegisterForClicks("LeftButtonUp")
         row:SetAttribute("useOnKeyDown", false)
@@ -157,8 +162,11 @@ function ns.CreateGroupMarks(card)
             if down or button ~= "LeftButton" or not self:IsVisible() or not self.pressed then return end
             if not inParty() or not ns.CanOfferGroupMarks(mark.role) then return end
             local unit, key, occupied = candidate(mark)
-            self.attempted = occupied or unit ~= nil
+            -- An occupied ally or symbol spends the role. A changed recipient
+            -- does not: nothing is placed and PostClick shows the new one.
+            self.attempted = occupied
             if not unit or key ~= self.pressed or key ~= self.offered then return end
+            self.attempted = true
             -- This is a last-moment check, not an atomic server reservation
             -- against a simultaneous mark from another player.
             self:SetAttribute("unit", unit)
@@ -182,7 +190,12 @@ function ns.CreateGroupMarks(card)
         panel:RegisterEvent(event)
     end
     panel:SetScript("OnEvent", function(_, event)
-        if event == "ADDON_RESTRICTION_STATE_CHANGED" then
+        if event == "PLAYER_REGEN_DISABLED" then
+            -- Lockdown starts after this event: InCombatLockdown() is still false.
+            panel:Hide()
+        elseif event == "ADDON_RESTRICTION_STATE_CHANGED" or event == "PLAYER_ROLES_ASSIGNED"
+            or event == "ROLE_CHANGED_INFORM" then
+            -- Role data and restrictions can change after the event returns.
             C_Timer.After(0, refresh)
         else
             refresh()

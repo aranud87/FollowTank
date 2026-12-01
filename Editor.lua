@@ -78,11 +78,11 @@ function ns.CreateEditor(layout, applyLayout, card)
     local function refreshPreview()
         preview:SetShown(editor:IsShown() and (drag ~= nil or not card or not card:IsVisible()))
     end
-    local function refreshEditor()
+    local function refreshEditor(enteringCombat)
         drag = nil
         editor:SetScript("OnUpdate", nil)
         place(editor, layout)
-        editor:SetShown(editingRequested() and not InCombatLockdown())
+        editor:SetShown(editingRequested() and not enteringCombat and not InCombatLockdown())
         refreshPreview()
     end
     if card then
@@ -208,7 +208,8 @@ function ns.CreateEditor(layout, applyLayout, card)
         elseif event == "UI_SCALE_CHANGED" or event == "DISPLAY_SIZE_CHANGED" then
             ns.ClampLayout(layout)
         end
-        refreshEditor()
+        -- Lockdown starts after PLAYER_REGEN_DISABLED: InCombatLockdown() is still false.
+        refreshEditor(event == "PLAYER_REGEN_DISABLED")
     end)
     refreshEditor()
     return setLocked, reset
