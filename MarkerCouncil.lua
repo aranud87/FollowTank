@@ -9,7 +9,10 @@ local ranks = { TANK = 1, HEALER = 2 }
 local listeners = {}
 local session, round, members, aliases, me, channel, signature
 local loggedIn, registered, open, initialRoster = false, false, false, true
-local lastOffer, generation = 0, 0
+local lastOffer, generation, retryPending = 0, 0, false
+-- The session table for which this client broadcast its commit ("O"). It is
+-- never persisted: after a reload the client no longer holds a commit.
+local claimed
 local groupIDs, departed = {}, {}
 
 local function merged(a, b)
@@ -135,6 +138,7 @@ local function observe(r)
             if not r.confirmed then fail(); return end
             r.committing = true
             if send("O", me) then
+                claimed = session
                 C_Timer.After(2, function()
                     if r == round and r.committing and not open and not session.owner and session.done ~= 3 then fail() end
                 end)
@@ -182,16 +186,22 @@ local function receive(receivedPrefix, payload, distribution, sender)
     end
     rank, done = tonumber(rank), tonumber(done)
     if sender == me then
+        -- Peers adopt a commit as soon as it arrives. Honour its echo even if a
+        -- roster or rank change has started another round in the meantime.
+        if kind == "O" then
+            if owner == me and claimed == session and not open and session.done ~= 3
+                and (not session.owner or session.owner == me) then
+                session.owner, open = me, true
+                notify()
+            end
+            return
+        end
         if tonumber(serial) ~= r.serial then return end
         if kind == "H" and not r.echo then
             r.echo = true
             observe(r)
             notify()
         elseif kind == "C" and r.claiming then r.confirmed = true
-        elseif kind == "O" and r.committing and owner == me and session.done ~= 3
-            and (not session.owner or session.owner == me) then
-            session.owner, open = me, true
-            notify()
         end
         return
     end
@@ -208,7 +218,13 @@ local function receive(receivedPrefix, payload, distribution, sender)
         if session.done ~= 3 then session.owner = owner end
     end
     session.done = merged(session.done, done)
-    if session.done == 3 then open = false end
+    if session.done == 3 then
+        open = false
+    elseif session.owner == me and not open then
+        -- Peers report our own commit before its echo reached us. Without a
+        -- commit of this formation (e.g. a reload in between), end it for all.
+        if claimed == session then open = true else close() end
+    end
     if r.peers[sender] ~= rank then
         r.peers[sender] = rank
         observe(r)
@@ -373,6 +389,11 @@ events:SetScript("OnEvent", function(_, event, ...)
         or not (category == "player" or category:match("^party[1-4]$"))) then return end
     generation = generation + 1
     local current = generation
+    -- Coalescing keeps only the last refresh of a frame. Keep a retry request
+    -- even if another event follows it before the refresh runs.
+    if event == "PLAYER_REGEN_ENABLED" or event == "ADDON_RESTRICTION_STATE_CHANGED" then
+        retryPending = true
+    end
     C_Timer.After(0, function()
         if not loggedIn then return end
         if not IsInGroup() and event == "GROUP_LEFT" then
@@ -387,7 +408,9 @@ events:SetScript("OnEvent", function(_, event, ...)
                 FollowTankCharacterDB.markerCouncil = nil
             end)
         elseif current == generation then
-            refresh(event == "PLAYER_REGEN_ENABLED" or event == "ADDON_RESTRICTION_STATE_CHANGED")
+            local retry = retryPending
+            retryPending = false
+            refresh(retry)
         end
     end)
 end)
