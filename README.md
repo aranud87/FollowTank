@@ -1,6 +1,6 @@
 # FollowTank
 
-**In development / En développement** · Base 1.0.0-beta.01 · World of Warcraft: Forever 1.60.1 · Interface 16001 · [Changelog / Notes de version](CHANGELOG.md)
+**1.0.0-beta.02** · World of Warcraft: Forever 1.60.1 · Interface 16001 · [Changelog / Notes de version](CHANGELOG.md)
 
 When your tank switches targets, click the **Tank's target** frame to select the same enemy. The frame shows the tank's name, the enemy's name and health, and your threat against that enemy when the game provides those details. It appears when you join a party or raid, outdoors or in an instance, and hides when you leave. FollowTank works as a standalone addon.
 
