@@ -15,7 +15,7 @@
 ## Notes-koKR: 탱커의 대상, 내 위협 수준, 탱커와 힐러의 이름표 표식 및 선택적인 파티 징표.
 ## Notes-zhCN: 坦克的目标、你的威胁值、姓名板职责图标，以及可选的坦克和治疗小队标记。
 ## Notes-zhTW: 顯示坦克的目標、你的威脅值、名條上的職責圖示，以及可選用的坦克與補師小隊標記。
-## Version: 1.0.0-beta.01
+## Version: dev
 ## SavedVariables: FollowTankDB
 ## SavedVariablesPerCharacter: FollowTankCharacterDB
 

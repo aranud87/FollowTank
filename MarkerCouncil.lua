@@ -35,17 +35,21 @@ local function groupChannel()
     if size >= 2 and size <= 5 then return instance and "INSTANCE_CHAT" or "PARTY" end
 end
 
+local function pending(role)
+    return session.done ~= bits[role] and ns.GetGroupMarkIndex(role) ~= nil
+end
+
 local function available()
     -- An open offer stays usable while a roster change restarts the round:
     -- the echo only gates claiming, and a broken channel still fails the round.
     return open and round and not round.failed and session and not session.raid
-        and session.owner == me and session.done ~= 3 and ns.IsGroupMarkingEnabled()
+        and session.owner == me and session.done ~= 3 and (pending("TANK") or pending("HEALER"))
         and groupChannel() == channel and not restricted()
 end
 
 function ns.CanOfferGroupMarks(role)
     if not available() then return false end
-    return role == nil or (bits[role] ~= nil and session.done ~= bits[role])
+    return role == nil or (bits[role] ~= nil and pending(role))
 end
 
 -- Recipient exclusions belong to this formation and its single elected
@@ -337,7 +341,7 @@ function refresh(retry)
             names[#names + 1] = name
             if unit == "player" then player = name end
             local role = ns.GetDisplayRole(unit)
-            if canaccessvalue(role) and bits[role] then hasRole = true end
+            if canaccessvalue(role) and bits[role] and ns.GetGroupMarkIndex(role) then hasRole = true end
         end
     end
     if not player or #names ~= GetNumGroupMembers() then stopRound(true); return end
@@ -373,7 +377,9 @@ function refresh(retry)
     session.category = category
     session.members = roster
     local role = UnitGroupRolesAssigned("player")
-    local rank = ns.IsGroupMarkingEnabled() and hasRole and (canaccessvalue(role) and ranks[role] or 3) or 0
+    -- Rank zero still exchanges the formation's state with other copies,
+    -- including beta.01. Only compete if we have a configured role here.
+    local rank = hasRole and (canaccessvalue(role) and ranks[role] or 3) or 0
     local key = table.concat(names, "|") .. ":" .. distribution .. ":" .. rank .. ":" .. guid
     aliases = senderNames
     if key == signature and not (retry and round and round.failed) then return end
@@ -408,7 +414,14 @@ function refresh(retry)
 end
 
 function ns.RefreshMarkerCouncil()
+    -- Changing a symbol while an offer is open can leave both the election
+    -- rank and the completed roles unchanged. Refresh the buttons as well.
+    lastOffer = nil
     refresh(true)
+    -- A commit already sent is binding on peers, even before its echo.
+    -- Disabling during that interval also ends the designated player's offer.
+    if claimed and claimed == session and not ns.IsGroupMarkingEnabled() then close() end
+    notify()
 end
 
 local events = CreateFrame("Frame")

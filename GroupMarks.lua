@@ -1,19 +1,16 @@
 local _, ns = ...
 
-local marks = {
-    { role = "TANK", index = 4, label = "GROUP_MARK_TANK" },
-    { role = "HEALER", index = 3, label = "GROUP_MARK_HEALER" },
-}
+local roles = { "TANK", "HEALER" }
 local slots = { "player", "party1", "party2", "party3", "party4" }
 
 local function inParty()
     return not InCombatLockdown() and IsInGroup() and not IsInRaid()
 end
 
-local function candidate(mark)
-    if not inParty() or not ns.CanOfferGroupMarks(mark.role) then return end
+local function candidate(role, index)
+    if not index or not ns.CanOfferGroupMarks(role) then return end
     for _, unit in ipairs(slots) do
-        if ns.GetDisplayRole(unit) == mark.role then
+        if ns.GetDisplayRole(unit) == role then
             local key = ns.GetMemberKey(unit)
             if not key then return end
             local allowed = CanBeRaidTarget(unit)
@@ -21,17 +18,17 @@ local function candidate(mark)
             -- The client searches its marker assignments, including enemies
             -- outside our nameplate set. This test takes priority even when
             -- the intended recipient is already wearing a different mark.
-            local free = GetNextAvailableRaidTargetMarkerIndex(mark.index, false, false, false)
+            local free = GetNextAvailableRaidTargetMarkerIndex(index, false, false, false)
             if not canaccessvalue(free) or type(free) ~= "number" then return end
-            if free ~= mark.index then return nil, key, "symbol" end
+            if free ~= index then return nil, key, "symbol" end
             local current = GetRaidTargetIndex(unit)
             if not canaccessvalue(current) then return end
-            if current == mark.index then return nil, key, "symbol" end
+            if current == index then return nil, key, "symbol" end
             if type(current) == "number" and current > 0 then return nil, key, "member" end
             if current ~= nil then return end
             local skips = ns.GetGroupMarkSkips()
             if not skips or skips.members[key] then return end
-            if skips.roles[mark.role] and ns.GetRoleChoice(key) ~= mark.role then return end
+            if skips.roles[role] and ns.GetRoleChoice(key) ~= role then return end
             return unit, key
         end
     end
@@ -62,7 +59,7 @@ function ns.CreateGroupMarks(card)
     panel:SetWidth(244)
     -- Each mark keeps its slot and the panel its height: finishing one row
     -- never slides the other row under the cursor or flips the panel.
-    panel:SetHeight(26 + #marks * 38)
+    panel:SetHeight(26 + #roles * 38)
     panel:SetClampedToScreen(true)
     -- An emptied slot must not let a quick second click reach the world.
     panel:EnableMouse(true)
@@ -109,16 +106,20 @@ function ns.CreateGroupMarks(card)
         local conflicts = {}
         if inParty() and ns.CanOfferGroupMarks() then
             title:SetText(ns.T("GROUP_MARKS_TITLE"))
-            for i, mark in ipairs(marks) do
+            for i, role in ipairs(roles) do
                 local row = rows[i]
-                local unit, key, conflict = candidate(mark)
+                local index = ns.GetGroupMarkIndex(role)
+                local unit, key, conflict = candidate(role, index)
                 if conflict then
-                    conflicts[#conflicts + 1] = { role = mark.role, key = key, kind = conflict }
+                    conflicts[#conflicts + 1] = { role = role, key = key, kind = conflict }
                 end
-                row.offered = unit and key
+                local offered = unit and key
+                if row.offered ~= offered or row.index ~= index then row.pressed = nil end
+                row.offered, row.index = offered, index
                 row:SetShown(unit ~= nil)
                 if unit then
-                    row.caption:SetText(ns.T(mark.label))
+                    row.icon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_" .. index)
+                    row.caption:SetText(ns.T("GROUP_MARK_" .. role))
                     row.member:SetText(key)
                     count = count + 1
                 end
@@ -137,7 +138,7 @@ function ns.CreateGroupMarks(card)
         end
     end
 
-    for i, mark in ipairs(marks) do
+    for i, role in ipairs(roles) do
         -- Blizzard's template runs SecureActionButton_OnClick only outside
         -- combat. Its native "set-unmarked" action also checks the ally's
         -- current mark. No stale unit or action is armed between clicks.
@@ -149,14 +150,12 @@ function ns.CreateGroupMarks(card)
         row:RegisterForClicks("LeftButtonUp")
         row:SetAttribute("useOnKeyDown", false)
         row:SetAttribute("action", "set-unmarked")
-        row:SetAttribute("marker", mark.index)
         local highlight = row:CreateTexture(nil, "HIGHLIGHT")
         highlight:SetAllPoints()
         highlight:SetColorTexture(0.20, 0.35, 0.40, 0.55)
-        local icon = row:CreateTexture(nil, "ARTWORK")
-        icon:SetSize(23, 23)
-        icon:SetPoint("LEFT", 5, 0)
-        icon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_" .. mark.index)
+        row.icon = row:CreateTexture(nil, "ARTWORK")
+        row.icon:SetSize(23, 23)
+        row.icon:SetPoint("LEFT", 5, 0)
         row.caption = label(row, "GameFontHighlightSmall")
         row.caption:SetPoint("TOPLEFT", 34, -3)
         row.caption:SetPoint("TOPRIGHT", -4, -3)
@@ -180,8 +179,9 @@ function ns.CreateGroupMarks(card)
             self:SetAttribute("unit", nil)
             self.attempted, self.skipped = nil, nil
             if down or button ~= "LeftButton" or not self:IsVisible() or not self.pressed then return end
-            if not inParty() or not ns.CanOfferGroupMarks(mark.role) then return end
-            local unit, key, conflict = candidate(mark)
+            local index = ns.GetGroupMarkIndex(role)
+            if not inParty() or index ~= self.index then return end
+            local unit, key, conflict = candidate(role, index)
             if conflict == "symbol" then
                 self.attempted = true
                 return
@@ -196,16 +196,18 @@ function ns.CreateGroupMarks(card)
             -- This is a last-moment check, not an atomic server reservation
             -- against a simultaneous mark from another player.
             self:SetAttribute("unit", unit)
+            self:SetAttribute("marker", index)
             self:SetAttribute("*type1", "raidtarget")
         end)
         row:SetScript("PostClick", function(self)
             self:SetAttribute("*type1", nil)
             self:SetAttribute("unit", nil)
+            self:SetAttribute("marker", nil)
             self.pressed = nil
             if self.attempted then
-                ns.FinishGroupMarks(mark.role)
+                ns.FinishGroupMarks(role)
             elseif self.skipped then
-                recordConflict(mark.role, self.skipped, "member")
+                recordConflict(role, self.skipped, "member")
             end
             self.attempted, self.skipped = nil, nil
             refresh()

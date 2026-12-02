@@ -24,13 +24,34 @@ function ns.InitializeMarkerSize()
     setMarkerSize(markerDiameters[saved] and saved or "medium")
 end
 
-function ns.IsGroupMarkingEnabled()
-    return type(FollowTankCharacterDB) == "table" and FollowTankCharacterDB.partyMarking ~= false
+local otherMarkRole = { TANK = "HEALER", HEALER = "TANK" }
+
+function ns.GetGroupMarkIndex(role)
+    -- Older characters have only the beta.01 on/off switch. Neither role
+    -- has a symbol until the player explicitly chooses one.
+    local choices = type(FollowTankCharacterDB) == "table" and FollowTankCharacterDB.groupMarks
+    if not otherMarkRole[role] or type(choices) ~= "table" then return end
+    local index = choices[role]
+    if type(index) ~= "number" or index < 1 or index > 8 or index % 1 ~= 0 then return end
+    if role == "HEALER" and index == choices.TANK then return end
+    return index
 end
 
-local function setGroupMarking(enabled)
-    if enabled == ns.IsGroupMarkingEnabled() then return end
-    FollowTankCharacterDB.partyMarking = enabled
+function ns.IsGroupMarkingEnabled()
+    return ns.GetGroupMarkIndex("TANK") ~= nil or ns.GetGroupMarkIndex("HEALER") ~= nil
+end
+
+local function setGroupMark(role, index)
+    local otherRole = otherMarkRole[role]
+    local otherIndex = ns.GetGroupMarkIndex(otherRole)
+    if index == otherIndex or index == (ns.GetGroupMarkIndex(role) or 0) then return end
+    local choices = FollowTankCharacterDB.groupMarks
+    if type(choices) ~= "table" then
+        choices = {}
+        FollowTankCharacterDB.groupMarks = choices
+    end
+    choices[otherRole] = otherIndex
+    choices[role] = index ~= 0 and index or nil
     ns.RefreshMarkerCouncil()
 end
 
@@ -55,12 +76,12 @@ function ns.RegisterOptions(layout, setLocked, resetLayout)
     reset:SetSize(173, 28)
     reset:SetScript("OnClick", resetLayout)
 
-    local function addDropdown(above, buildMenu)
+    local function addDropdown(above, buildMenu, width, offset, gap)
         local label = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-        label:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -28)
+        label:SetPoint("TOPLEFT", above, "BOTTOMLEFT", offset or 0, gap or -28)
         local dropdown = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
         dropdown:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -8)
-        dropdown:SetWidth(350)
+        dropdown:SetWidth(width or 350)
         dropdown:SetupMenu(buildMenu)
         return label, dropdown
     end
@@ -81,13 +102,36 @@ function ns.RegisterOptions(layout, setLocked, resetLayout)
             root:CreateRadio(ns.T("MARKER_SIZE_" .. choice:upper()), sizeSelected, setMarkerSize, choice)
         end
     end)
-    local function markingSelected(enabled)
-        return ns.IsGroupMarkingEnabled() == enabled
+    local marksLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    marksLabel:SetPoint("TOPLEFT", sizeMenu, "BOTTOMLEFT", 0, -28)
+    local markMenus = {}
+    local function addMarkMenu(role, offset)
+        local otherRole = otherMarkRole[role]
+        local function selected(index)
+            return (ns.GetGroupMarkIndex(role) or 0) == index
+        end
+        local function selectMark(index)
+            setGroupMark(role, index)
+            markMenus[otherRole]:GenerateMenu()
+        end
+        local label, menu = addDropdown(marksLabel, function(_, root)
+            local names = ns.T("GROUP_MARK_NAMES")
+            root:CreateRadio(names[0], selected, selectMark, 0)
+            local reserved = ns.GetGroupMarkIndex(otherRole)
+            for index, name in ipairs(names) do
+                local icon = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_" .. index .. ":16:16|t "
+                root:CreateRadio(icon .. name, selected, selectMark, index):SetEnabled(index ~= reserved)
+            end
+        end, 173, offset, -12)
+        markMenus[role] = menu
+        return label
     end
-    local marksLabel, marksMenu = addDropdown(sizeMenu, function(_, root)
-        root:CreateRadio(ns.T("GROUP_MARKS_ON"), markingSelected, setGroupMarking, true)
-        root:CreateRadio(ns.T("GROUP_MARKS_OFF"), markingSelected, setGroupMarking, false)
-    end)
+    local tankLabel = addMarkMenu("TANK", 0)
+    local healerLabel = addMarkMenu("HEALER", 177)
+    local marksHint = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    marksHint:SetPoint("TOPLEFT", markMenus.TANK, "BOTTOMLEFT", 0, -8)
+    marksHint:SetWidth(350)
+    marksHint:SetJustifyH("LEFT")
 
     local function refreshLock()
         lock:SetEnabled(not layout.locked)
@@ -104,10 +148,14 @@ function ns.RegisterOptions(layout, setLocked, resetLayout)
         language:SetText(ns.T("SETTINGS_LANGUAGE"))
         sizeLabel:SetText(ns.T("SETTINGS_MARKER_SIZE"))
         marksLabel:SetText(ns.T("SETTINGS_GROUP_MARKS"))
+        tankLabel:SetText(ns.T("ROLE_TANK"))
+        healerLabel:SetText(ns.T("ROLE_HEALER"))
+        marksHint:SetText(ns.T("GROUP_MARKS_UNIQUE"))
         refreshLock()
         languageMenu:GenerateMenu()
         sizeMenu:GenerateMenu()
-        marksMenu:GenerateMenu()
+        markMenus.TANK:GenerateMenu()
+        markMenus.HEALER:GenerateMenu()
     end
 
     edit:SetScript("OnClick", function()

@@ -1,5 +1,10 @@
 # FollowTank changelog
 
+## In development / En développement
+
+- **English.** Each character can now choose a separate party marker for the tank and healer. Both start at **None**, including after upgrading from beta.01. Picking a symbol for just one role enables only that role’s button. A player with both roles set to **None** leaves the offer to another eligible player.
+- **Français.** Chaque personnage peut choisir séparément la marque de groupe du tank et du heal. Les deux choix démarrent sur **Aucune**, y compris après la beta.01. Choisir un symbole pour un seul rôle active uniquement le bouton de ce rôle. Avec les deux marques désactivées, le personnage passe son tour et un autre joueur équipé peut proposer les siennes.
+
 ## 1.0.0-beta.01 · 2026-12-01
 
 ### English
