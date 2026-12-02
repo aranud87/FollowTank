@@ -7,7 +7,7 @@ local translations = {
     enUS = {
         SETTINGS_GROUP_MARKS = "Party markers (2–5 players)",
         GROUP_MARK_NAMES = { [0] = "None", "Star", "Circle", "Diamond", "Triangle", "Moon", "Square", "Cross", "Skull" },
-        GROUP_MARKS_UNIQUE = "Each symbol can mark one character at a time. To give it to the other role, first choose None for its current role.",
+        GROUP_MARKS_UNIQUE = "Each symbol can mark one target at a time. To transfer it, choose another symbol for its current role, then select the freed symbol for the other role.",
         GROUP_MARKS_TITLE = "Party markers",
         GROUP_MARK_TANK = "Mark tank",
         GROUP_MARK_HEALER = "Mark healer",
@@ -60,7 +60,7 @@ local translations = {
     frFR = {
         SETTINGS_GROUP_MARKS = "Marques de groupe (2 à 5 joueurs)",
         GROUP_MARK_NAMES = { [0] = "Aucune", "Étoile", "Cercle", "Losange", "Triangle", "Lune", "Carré", "Croix", "Crâne" },
-        GROUP_MARKS_UNIQUE = "Chaque symbole peut marquer un seul personnage à la fois. Pour l’attribuer à l’autre rôle, choisissez d’abord « Aucune » pour son rôle actuel.",
+        GROUP_MARKS_UNIQUE = "Un symbole ne peut marquer qu’une cible à la fois. Pour le transférer, choisissez un autre symbole pour le rôle actuel, puis le symbole libéré pour l’autre rôle.",
         GROUP_MARKS_TITLE = "Marques du groupe",
         GROUP_MARK_TANK = "Marquer le tank",
         GROUP_MARK_HEALER = "Marquer le heal",
@@ -113,7 +113,7 @@ local translations = {
     deDE = {
         SETTINGS_GROUP_MARKS = "Zielmarkierungen für Gruppen (2–5 Spieler)",
         GROUP_MARK_NAMES = { [0] = "Keine", "Stern", "Kreis", "Diamant", "Dreieck", "Mond", "Quadrat", "Kreuz", "Totenschädel" },
-        GROUP_MARKS_UNIQUE = "Jedes Symbol kann nur einen Charakter gleichzeitig markieren. Um es der anderen Rolle zuzuweisen, wähle für die bisherige Rolle zuerst „Keine“.",
+        GROUP_MARKS_UNIQUE = "Jedes Symbol kann nur ein Ziel gleichzeitig markieren. Wähle für die bisherige Rolle ein anderes Symbol. Danach kannst du das frei gewordene Symbol der anderen Rolle zuweisen.",
         GROUP_MARKS_TITLE = "Gruppenmarkierungen",
         GROUP_MARK_TANK = "Tank markieren",
         GROUP_MARK_HEALER = "Heiler markieren",
@@ -166,7 +166,7 @@ local translations = {
     itIT = {
         SETTINGS_GROUP_MARKS = "Simboli di gruppo (2–5 giocatori)",
         GROUP_MARK_NAMES = { [0] = "Nessuno", "Stella", "Cerchio", "Rombo", "Triangolo", "Luna", "Quadrato", "Croce", "Teschio" },
-        GROUP_MARKS_UNIQUE = "Ogni simbolo può contrassegnare un solo personaggio alla volta. Per assegnarlo all’altro ruolo, scegli prima «Nessuno» per il ruolo attuale.",
+        GROUP_MARKS_UNIQUE = "Ogni simbolo può contrassegnare un solo bersaglio alla volta. Per trasferirlo, scegli un altro simbolo per il ruolo attuale, poi assegna quello liberato all’altro ruolo.",
         GROUP_MARKS_TITLE = "Simboli del gruppo",
         GROUP_MARK_TANK = "Segna il tank",
         GROUP_MARK_HEALER = "Segna il guaritore",
@@ -219,7 +219,7 @@ local translations = {
     esES = {
         SETTINGS_GROUP_MARKS = "Marcas de grupo (2–5 jugadores)",
         GROUP_MARK_NAMES = { [0] = "Ninguna", "Estrella", "Círculo", "Rombo", "Triángulo", "Luna", "Cuadrado", "Cruz", "Calavera" },
-        GROUP_MARKS_UNIQUE = "Cada símbolo solo puede marcar a un personaje a la vez. Para asignarlo al otro rol, elige primero «Ninguna» para el rol actual.",
+        GROUP_MARKS_UNIQUE = "Cada símbolo solo puede marcar a un objetivo a la vez. Para transferirlo, elige otro símbolo para el rol actual y luego asigna el símbolo que quedó libre al otro rol.",
         GROUP_MARKS_TITLE = "Marcas del grupo",
         GROUP_MARK_TANK = "Marcar al tanque",
         GROUP_MARK_HEALER = "Marcar al sanador",
@@ -272,7 +272,7 @@ local translations = {
     ptBR = {
         SETTINGS_GROUP_MARKS = "Marcadores de grupo (2 a 5 jogadores)",
         GROUP_MARK_NAMES = { [0] = "Nenhum", "Estrela", "Círculo", "Diamante", "Triângulo", "Lua", "Quadrado", "Cruz", "Caveira" },
-        GROUP_MARKS_UNIQUE = "Cada símbolo só pode marcar um personagem por vez. Para atribuí-lo à outra função, escolha primeiro “Nenhum” na função atual.",
+        GROUP_MARKS_UNIQUE = "Cada símbolo só pode marcar um alvo por vez. Para transferi-lo, escolha outro símbolo para a função atual e depois atribua o símbolo que ficou livre à outra função.",
         GROUP_MARKS_TITLE = "Marcadores do grupo",
         GROUP_MARK_TANK = "Marcar tanque",
         GROUP_MARK_HEALER = "Marcar curador",
@@ -325,7 +325,7 @@ local translations = {
     ruRU = {
         SETTINGS_GROUP_MARKS = "Метки группы (2–5 игроков)",
         GROUP_MARK_NAMES = { [0] = "Нет", "Звезда", "Круг", "Ромб", "Треугольник", "Полумесяц", "Квадрат", "Крест", "Череп" },
-        GROUP_MARKS_UNIQUE = "Одним символом можно пометить только одного персонажа. Чтобы назначить его другой роли, сначала выберите «Нет» для текущей роли.",
+        GROUP_MARKS_UNIQUE = "Одним символом можно пометить только одну цель. Выберите другой символ для текущей роли, затем назначьте освободившийся символ другой роли.",
         GROUP_MARKS_TITLE = "Метки группы",
         GROUP_MARK_TANK = "Пометить танка",
         GROUP_MARK_HEALER = "Пометить лекаря",
@@ -378,7 +378,7 @@ local translations = {
     koKR = {
         SETTINGS_GROUP_MARKS = "파티 징표 (2~5인)",
         GROUP_MARK_NAMES = { [0] = "없음", "별", "동그라미", "다이아몬드", "세모", "달", "네모", "가위표", "해골" },
-        GROUP_MARKS_UNIQUE = "같은 징표는 한 번에 한 캐릭터에게만 표시할 수 있습니다. 다른 역할에 이 징표를 사용하려면 먼저 현재 역할에서 ‘없음’을 선택하세요.",
+        GROUP_MARKS_UNIQUE = "징표 하나는 한 번에 한 대상에게만 표시할 수 있습니다. 징표를 옮기려면 현재 역할에서 다른 징표를 선택한 다음, 다른 역할에서 원래 징표를 선택하세요.",
         GROUP_MARKS_TITLE = "파티 징표",
         GROUP_MARK_TANK = "탱커에게 징표 지정",
         GROUP_MARK_HEALER = "힐러에게 징표 지정",
@@ -431,7 +431,7 @@ local translations = {
     zhCN = {
         SETTINGS_GROUP_MARKS = "小队标记（2至5人）",
         GROUP_MARK_NAMES = { [0] = "无", "星星", "圆圈", "菱形", "三角", "月亮", "方块", "十字", "骷髅" },
-        GROUP_MARKS_UNIQUE = "每种标记同时只能标记一个角色。要将它分配给另一职责，请先将当前职责的标记设为“无”。",
+        GROUP_MARKS_UNIQUE = "每种标记同时只能用于一个目标。要转移标记，先为当前职责选择其他标记，再为另一职责选择刚腾出的标记。",
         GROUP_MARKS_TITLE = "小队标记",
         GROUP_MARK_TANK = "标记坦克",
         GROUP_MARK_HEALER = "标记治疗",
@@ -484,7 +484,7 @@ local translations = {
     zhTW = {
         SETTINGS_GROUP_MARKS = "小隊標記（2 至 5 人）",
         GROUP_MARK_NAMES = { [0] = "無", "星星", "圓圈", "菱形", "三角形", "月亮", "方塊", "叉叉", "骷髏" },
-        GROUP_MARKS_UNIQUE = "每種標記同時只能標記一個角色。若要將它分配給另一個職責，請先將目前職責的標記設為「無」。",
+        GROUP_MARKS_UNIQUE = "每種標記同時只能用在一個目標上。若要轉移標記，請先為目前的職責選擇其他標記，再將空出的標記指派給另一個職責。",
         GROUP_MARKS_TITLE = "小隊標記",
         GROUP_MARK_TANK = "標記坦克",
         GROUP_MARK_HEALER = "標記補師",

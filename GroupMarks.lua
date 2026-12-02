@@ -54,6 +54,10 @@ local function label(parent, font)
     return text
 end
 
+local function hideTooltip(owner)
+    if GameTooltip and GameTooltip:IsOwned(owner) then GameTooltip:Hide() end
+end
+
 function ns.CreateGroupMarks(card)
     local panel = CreateFrame("Frame", nil, card)
     panel:SetWidth(244)
@@ -82,7 +86,7 @@ function ns.CreateGroupMarks(card)
         GameTooltip:SetText(ns.T("GROUP_MARKS_CLOSE"))
         GameTooltip:Show()
     end)
-    close:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    close:SetScript("OnLeave", hideTooltip)
 
     local above
     local function place()
@@ -114,6 +118,9 @@ function ns.CreateGroupMarks(card)
                     conflicts[#conflicts + 1] = { role = role, key = key, kind = conflict }
                 end
                 local offered = unit and key
+                if offered and offered ~= row.offered and GameTooltip and GameTooltip:IsOwned(row) then
+                    GameTooltip:SetText(offered)
+                end
                 if row.offered ~= offered or row.index ~= index then row.pressed = nil end
                 row.offered, row.index = offered, index
                 row:SetShown(unit ~= nil)
@@ -169,11 +176,14 @@ function ns.CreateGroupMarks(card)
                 GameTooltip:Show()
             end
         end)
-        row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        row:SetScript("OnLeave", hideTooltip)
         row:SetScript("OnMouseDown", function(self, button)
             self.pressed = button == "LeftButton" and self.offered or nil
         end)
-        row:SetScript("OnHide", function(self) self.pressed = nil end)
+        row:SetScript("OnHide", function(self)
+            self.pressed = nil
+            hideTooltip(self)
+        end)
         row:SetScript("PreClick", function(self, button, down)
             self:SetAttribute("*type1", nil)
             self:SetAttribute("unit", nil)

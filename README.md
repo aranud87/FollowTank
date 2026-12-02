@@ -36,9 +36,11 @@ Role choices are saved per character. A change requested in combat takes effect 
 
 Open **Esc → Options → AddOns → FollowTank** to choose a party marker for the tank and one for the healer. Each selector offers **None** and WoW’s eight target symbols. Both start at **None**, including for characters upgrading from beta.01. FollowTank saves the choices per character.
 
-Choose a symbol only for the roles you want to mark. For example, choosing a star for the tank and **None** for the healer enables only the tank button. WoW allows each symbol on one target at a time. A symbol selected for one role is grayed out for the other. To move it to the other role, first clear or change its original selection.
+Choose a symbol only for the roles you want to mark. For example, choosing a star for the tank and **None** for the healer enables only the tank button. WoW allows each symbol on one target at a time, so the star is grayed out for the healer. To transfer it during an offer, first choose a different symbol for the tank, then the star for the healer. You can now set the tank to **None** to keep only the healer button.
 
 These markers appear above the characters for everyone in a party of 2–5, including players without FollowTank. A player with both selectors set to **None** steps aside when the party chooses who can offer marks.
+
+If you share a first name with another member and WoW sends only that name, an older copy may be unable to tell your addon who holds the offer. If both your markers are off and someone leaves before your addon learns who was chosen, it waits until the next party to volunteer. The other players keep their current offer.
 
 Compatible copies announce their presence over WoW's addon channel. A few seconds after the group changes, they choose one player who has a marker configured for a role present in the party. Priority goes to an eligible tank, then a healer, then another member. The designated player sees the buttons next to the expanded target frame and keeps the offer if someone joins later. Click the small shield to expand the frame. The buttons use this player’s marker settings and FollowTank role choices, including manual Tank, Healer or DPS assignments. If a pinned tank or healer is absent, that role’s button stays hidden until the member returns or you clear the pin (right-click the gear, or use `/ft auto` for tanks).
 
@@ -100,9 +102,11 @@ Les choix sont mémorisés par personnage. Une modification demandée en combat 
 
 Ouvrez **Échap → Options → AddOns → FollowTank** pour choisir la marque du tank et celle du heal. Chaque menu propose **Aucune** et les huit symboles de WoW. Les deux choix démarrent sur **Aucune**, y compris pour un personnage venant de la beta.01. FollowTank les mémorise par personnage.
 
-Choisissez un symbole pour chaque rôle que vous souhaitez marquer. Par exemple, une étoile pour le tank et **Aucune** pour le heal activent uniquement le bouton du tank. Dans WoW, un symbole ne peut apparaître que sur une cible à la fois. Le symbole choisi pour un rôle est donc grisé pour l’autre. Pour le réattribuer, libérez-le d’abord en changeant le premier choix.
+Choisissez un symbole pour chaque rôle que vous souhaitez marquer. Par exemple, une étoile pour le tank et **Aucune** pour le heal activent uniquement le bouton du tank. Dans WoW, un symbole ne peut apparaître que sur une cible à la fois. L’étoile est donc grisée pour le heal. Pour la lui transférer pendant une proposition, choisissez d’abord un autre symbole pour le tank, puis l’étoile pour le heal. Vous pouvez alors régler le tank sur **Aucune** pour garder uniquement le bouton du heal.
 
 En groupe de 2 à 5, tout le monde voit ces marques au-dessus des personnages, y compris les joueurs sans FollowTank. Un joueur qui laisse ses deux choix sur **Aucune** passe son tour lors de la désignation du joueur qui proposera les marques.
+
+Si vous partagez un prénom avec un autre membre et que WoW transmet seulement ce prénom, une ancienne copie peut ne pas répondre à votre addon. Si vos deux marques sont désactivées et que quelqu’un part avant que votre addon sache qui détient la proposition, il attend le groupe suivant pour se porter candidat. Les autres joueurs gardent leur proposition en cours.
 
 Les copies compatibles se signalent sur le canal d’addons de WoW. Quelques secondes après un changement de groupe, elles désignent un joueur qui a choisi une marque pour un rôle présent. Parmi ces joueurs, la priorité va au tank, puis au heal, puis à un autre membre. Le joueur désigné voit les boutons à côté de la case de ciblage dépliée et garde la proposition si quelqu’un rejoint le groupe. Cliquez sur le petit bouclier pour déplier la case. Les boutons suivent les symboles et les rôles choisis par ce joueur dans FollowTank, y compris une désignation manuelle Tank, Heal ou DPS. Si le tank ou le heal désigné est absent, son bouton reste masqué jusqu’à son retour ou jusqu’au retrait de ce choix (clic droit sur l’engrenage, ou `/ft auto` pour un tank).
 

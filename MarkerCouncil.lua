@@ -152,7 +152,11 @@ local function canClaim(r)
     for name, rank in pairs(r.peers) do
         if rank > 0 and (rank < r.rank or (rank == r.rank and precedes(name, me))) then return false end
     end
-    return true
+    -- Roster and role events refresh on the next frame. Before claiming or
+    -- committing, publish any change already visible to the game and let
+    -- the replacement round settle before anyone relies on our old rank.
+    refresh()
+    return r == round
 end
 
 local function observe(r)
@@ -177,8 +181,17 @@ local function observe(r)
     end)
 end
 
-local function reply(r)
-    if r.replyQueued then return end
+-- Beta.01 suspends on a normal presence packet from an ambiguous name.
+-- Until the transport echoes a unique name, a passive namesake only probes
+-- for state. It still relays decisions missing from another copy.
+local function listening(r)
+    return r.rank == 0 and not r.uniqueSender and session.done ~= 3
+        and (session.passiveDiscovery == "memberLeft" or not ns.IsGroupMarkingEnabled())
+        and aliases[NameUtil.SplitPlayerNameIntoParts(me)] == false
+end
+
+local function reply(r, peerNeedsState)
+    if r.replyQueued or (listening(r) and not peerNeedsState) then return end
     r.replyQueued = true
     C_Timer.After(0.15, function()
         if r ~= round then return end
@@ -193,17 +206,35 @@ local function receive(receivedPrefix, payload, distribution, sender)
     if restricted() or not canaccessvalue(distribution) or distribution ~= channel then return end
     if not canaccessvalue(payload) or not canaccessvalue(sender) then fail(); return end
     if type(payload) ~= "string" or type(sender) ~= "string" or #payload > 255 then return end
-    local kind, serial, rank, done, guid, owner = payload:match("^([HPCOD])|(%d+)|([0-3])|([0-3])|([%w%-]*)|([^|]*)$")
+    local kind, serial, rank, done, guid, owner = payload:match("^([QHPCOD])|(%d+)|([0-3])|([0-3])|([%w%-]*)|([^|]*)$")
     if not kind or (owner ~= "" and not members[owner]) then return end
     sender = aliases[sender]
+    if kind == "Q" then
+        -- A query has no vote or decision. Beta.01 ignores this extra verb.
+        if sender == nil or rank ~= "0" or (guid ~= "" and r.guid ~= "" and guid ~= r.guid) then return end
+        if sender == me then
+            if r.probing and tonumber(serial) == r.serial and not r.uniqueSender then
+                r.uniqueSender = true
+                if session.passiveDiscovery == "pending" then session.passiveDiscovery = nil end
+                send("H") -- Safe for old peers, including one still waiting for our withdrawal.
+            end
+        else
+            reply(r, session.done ~= tonumber(done) or (session.owner and session.owner ~= owner))
+        end
+        return
+    end
     if sender == false then
-        if guid == r.guid then fail() end
+        -- A passive presence with no new decision cannot compete with us.
+        -- Do not credit its echo or clear a known candidate's rank by guesswork.
+        local redundant = (kind == "H" or kind == "P") and rank == "0"
+            and (owner == "" or owner == session.owner) and merged(session.done, tonumber(done)) == session.done
+        if guid == r.guid and not redundant then fail() end
         return
     end
     if not sender then return end
     if guid ~= r.guid then
         if guid == "" then
-            if kind == "H" then reply(r) end
+            if kind == "H" then reply(r, session.owner or session.done ~= 0) end
             return
         elseif r.guid == "" and (kind == "H" or kind == "P") then
             -- A client first loaded mid-party might have missed GROUP_JOINED.
@@ -218,7 +249,9 @@ local function receive(receivedPrefix, payload, distribution, sender)
                 return
             end
             session.guid, r.guid = guid, guid
-            send("H")
+            -- Reconfirm the state for this epoch, even for an observer that
+            -- cannot send a normal H on the beta.01 channel.
+            send(listening(r) and "Q" or "H")
             return
         end
         return
@@ -263,7 +296,10 @@ local function receive(receivedPrefix, payload, distribution, sender)
             close()
             return
         end
-        if session.done ~= 3 then session.owner = owner end
+        if session.done ~= 3 then
+            session.owner = owner
+            session.passiveDiscovery = nil
+        end
     end
     session.done = merged(session.done, done)
     if session.done == 3 then
@@ -277,7 +313,9 @@ local function receive(receivedPrefix, payload, distribution, sender)
         r.peers[sender] = rank
         observe(r)
     end
-    if kind == "H" or kind == "C" then reply(r) end
+    if kind == "H" or kind == "C" then
+        reply(r, session.done ~= done or (session.owner and session.owner ~= owner))
+    end
     notify()
 end
 
@@ -375,11 +413,20 @@ function refresh(retry)
     local guid = groupIDs[category] or ""
     session.guid = groupIDs[category] or (session.category == category and session.guid) or nil
     session.category = category
+    if session.passiveDiscovery == "pending" and session.members and not session.owner then
+        -- A silent beta.01 owner may have left before this observer could
+        -- identify it. Abstain locally in this formation; other copies keep
+        -- their offers. A new formation starts with a fresh session.
+        for formerMember in pairs(session.members) do
+            if not roster[formerMember] then session.passiveDiscovery = "memberLeft"; break end
+        end
+    end
     session.members = roster
     local role = UnitGroupRolesAssigned("player")
     -- Rank zero still exchanges the formation's state with other copies,
     -- including beta.01. Only compete if we have a configured role here.
-    local rank = hasRole and (canaccessvalue(role) and ranks[role] or 3) or 0
+    local rank = hasRole and session.passiveDiscovery ~= "memberLeft"
+        and (canaccessvalue(role) and ranks[role] or 3) or 0
     local key = table.concat(names, "|") .. ":" .. distribution .. ":" .. rank .. ":" .. guid
     aliases = senderNames
     if key == signature and not (retry and round and round.failed) then return end
@@ -402,6 +449,13 @@ function refresh(retry)
         close()
     elseif session.owner == me and not ns.IsGroupMarkingEnabled() then
         close()
+    end
+    if listening(r) then
+        if not session.owner and not session.passiveDiscovery then session.passiveDiscovery = "pending" end
+        r.probing = true
+        send("Q")
+        notify()
+        return
     end
     if not send("H") then return end
     observe(r)
