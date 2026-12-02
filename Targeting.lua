@@ -7,6 +7,13 @@ local NAMES_PER_HEADER = 128
 -- unit. The headers use the same party/raid slot tokens. The selector never
 -- needs to read protected names or infer roles in a restricted snippet.
 local selectTank = [[
+    local group = PlayerInGroup()
+    if not group then
+        self:SetAttribute("unit", nil)
+        self:SetAttribute("macrotext", nil)
+        self:SetAttribute("usingPartyFallback", nil)
+        return
+    end
     local excluded = newtable()
     for scope = 1, 2 do
         local kind = scope == 1 and "excluded" or "raidExcluded"
@@ -21,8 +28,17 @@ local selectTank = [[
         end
     end
     local tank
-    for priority = 0, self:GetAttribute("raidAlternatesCount") or 0 do
-        local candidates = self:GetFrameRef(priority == 0 and "candidates" or "raidAlternates" .. priority)
+    local party = group == "party"
+    local alternates = party and 0 or self:GetAttribute("raidAlternatesCount") or 0
+    local fallback = party and self:GetAttribute("allowPartyTankFallback")
+        and not (self:GetAttribute("otherPartyWaits") and self:GetAttribute("combat"))
+    if fallback then
+        local partial = self:GetFrameRef("partialTankNames"):GetFrameRef("child1")
+        fallback = not (partial and partial:GetAttribute("unit"))
+    end
+    for priority = 0, alternates + (fallback and 1 or 0) do
+        local kind = priority == 0 and "candidates" or (fallback and "partyTanks" or "raidAlternates" .. priority)
+        local candidates = self:GetFrameRef(kind)
         for i = 1, 40 do
             local child = candidates:GetFrameRef("child" .. i)
             local unit = child and child:GetAttribute("unit")
@@ -32,8 +48,12 @@ local selectTank = [[
                 break
             end
         end
-        if tank then break end
+        if tank then
+            if priority == 0 then fallback = false end
+            break
+        end
     end
+    self:SetAttribute("usingPartyFallback", fallback or nil)
     if self:GetAttribute("unit") ~= tank then
         self:SetAttribute("unit", tank)
         if tank then
@@ -57,11 +77,27 @@ local refreshRoles = [[
         return
     end
     local candidates = self:GetFrameRef("candidates")
+    local partyFallback = self:GetAttribute("allowPartyTankFallback") and PlayerInGroup() == "party"
+    if partyFallback then
+        candidates:SetAttribute("roleRefresh", (candidates:GetAttribute("roleRefresh") or 0) + 1)
+        local child = candidates:GetFrameRef("child1")
+        if child and child:GetAttribute("unit") then
+            self:SetAttribute("allowPartyTankFallback", nil)
+            self:RunAttribute("selectTank")
+            return
+        end
+        -- Names may change before UNIT_NAME_UPDATE. Check possible namesakes
+        -- again before letting a fallback tank receive this click.
+        local partial = self:GetFrameRef("partialTankNames")
+        partial:SetAttribute("roleRefresh", (partial:GetAttribute("roleRefresh") or 0) + 1)
+        candidates = self:GetFrameRef("partyTanks")
+    end
     if candidates:GetAttribute("roleFilter") then
         local sequence = (self:GetAttribute("roleRefreshSequence") or 0) + 1
-        candidates:SetAttribute("roleRefresh", sequence)
+        candidates:SetAttribute("roleRefresh", (candidates:GetAttribute("roleRefresh") or 0) + 1)
         self:SetAttribute("roleRefreshSequence", sequence)
     end
+    if partyFallback then self:RunAttribute("selectTank") end
 ]]
 
 local function createRoster(parent, button, raidOnly)
@@ -78,7 +114,15 @@ local function createRoster(parent, button, raidOnly)
     header:SetAttribute("_initialAttributeNames", "_onattributechanged")
     header:SetAttribute("_initialAttribute-_onattributechanged", [[
         if name == "unit" then
-            self:GetParent():GetFrameRef("button"):RunAttribute("selectTank")
+            local roster = self:GetParent()
+            local button = roster:GetFrameRef("button")
+            -- Latch only a new assignment from the preferred name filter.
+            -- Another header can still have old slots while the card opens.
+            if value and roster:GetAttribute("primaryTank") and roster:GetAttribute("nameList")
+                and PlayerInGroup() == "party" and button:GetAttribute("allowPartyTankFallback") then
+                button:SetAttribute("allowPartyTankFallback", nil)
+            end
+            button:RunAttribute("selectTank")
         end
     ]])
     SecureHandlerSetFrameRef(header, "button", button)
@@ -96,8 +140,12 @@ function ns.CreateTankHeader(frame, width, height)
     button:SetAttribute("useOnKeyDown", false)
     button:SetAttribute("selectTank", selectTank)
     header.button = button
+    -- These empty Blizzard headers must keep observing party membership even
+    -- while the player folds the card during combat.
+    header.rosters = CreateFrame("Frame", nil, UIParent, "SecureFrameTemplate")
     header.filters = { excluded = {}, raidExcluded = {}, raidAlternates = {} }
-    header.candidates = createRoster(header, button)
+    header.candidates = createRoster(header.rosters, button)
+    header.candidates:SetAttribute("primaryTank", true)
     SecureHandlerSetFrameRef(button, "candidates", header.candidates)
     header.candidates:SetAttribute("roleFilter", "TANK")
     header.candidates:Show()
@@ -109,6 +157,11 @@ end
 
 function ns.GetTankUnit(header)
     return header.button:GetAttribute("unit")
+end
+
+function ns.IsAutomaticTankSelection(header)
+    return header.candidates:GetAttribute("roleFilter") ~= nil
+        or (not IsInRaid() and header.button:GetAttribute("usingPartyFallback"))
 end
 
 function ns.GetExcludedTankSlots(header)
@@ -142,8 +195,9 @@ local function addHeaderNames(names, fullName, firstNames)
     if partyName ~= fullName then names[#names + 1] = partyName end
     if linkName ~= fullName and linkName ~= partyName then names[#names + 1] = linkName end
     -- A partial homonym cannot safely be distinguished until UNIT_NAME_UPDATE.
-    -- Only exclusions match bare first names; manual pins always need a surname.
+    -- A bare first name can block selection, but never selects a manual tank.
     if firstNames then firstNames[given] = true end
+    return given
 end
 
 local function excludedSpellings(excludedNames)
@@ -164,7 +218,7 @@ local function setNameLists(header, kind, names)
     for i = 1, count do
         local roster = rosters[i]
         if not roster then
-            roster = createRoster(header, header.button, kind ~= "excluded")
+            roster = createRoster(header.rosters, header.button, kind ~= "excluded")
             rosters[i] = roster
             SecureHandlerSetFrameRef(header.button, kind .. i, roster)
         end
@@ -182,24 +236,48 @@ local function setNameLists(header, kind, names)
     end
 end
 
-function ns.ApplyTankSelection(header, fullName, excludedNames, orderedTankNames, raidExcludedNames)
+function ns.ApplyTankSelection(header, fullName, excludedNames, orderedTankNames, raidExcludedNames, otherPartyWaits)
     if InCombatLockdown() then return false end
+    local preferred = fullName or (orderedTankNames and orderedTankNames[1])
+    local allowFallback = preferred and (not fullName or not IsInGroup())
+    if preferred and not header.partyTanks then
+        -- Keep both filters available to the secure selector during combat.
+        local partyTanks = createRoster(header.rosters, header.button)
+        partyTanks:SetAttribute("showRaid", false)
+        partyTanks:SetAttribute("roleFilter", "TANK")
+        SecureHandlerSetFrameRef(header.button, "partyTanks", partyTanks)
+        header.partyTanks = partyTanks
+        partyTanks:Show()
+    end
     setNameLists(header, "excluded", excludedSpellings(excludedNames))
     setNameLists(header, "raidExcluded", excludedSpellings(raidExcludedNames))
     -- NAMELIST orders matches by preference, independently of raid slots.
     -- Blizzard clears these alternate candidates on conversion to a party.
     local alternates = {}
-    if fullName and orderedTankNames then
+    if preferred and orderedTankNames then
         for _, name in ipairs(orderedTankNames) do
-            if name ~= fullName then addHeaderNames(alternates, name) end
+            if name ~= preferred then addHeaderNames(alternates, name) end
         end
     end
     setNameLists(header, "raidAlternates", alternates)
     local nameList
-    if fullName then
+    if preferred then
         local names = {}
-        addHeaderNames(names, fullName)
+        local partialNames = { addHeaderNames(names, preferred) }
         nameList = table.concat(names, ",")
+        if UNKNOWN then partialNames[#partialNames + 1] = UNKNOWN end
+        if UNKNOWNOBJECT then partialNames[#partialNames + 1] = UNKNOWNOBJECT end
+        local partial = header.partialTankNames
+        if not partial then
+            partial = createRoster(header.rosters, header.button)
+            partial:SetAttribute("showRaid", false)
+            SecureHandlerSetFrameRef(header.button, "partialTankNames", partial)
+            header.partialTankNames = partial
+        end
+        partial:SetAttribute("nameList", table.concat(partialNames, ","))
+        partial:Show()
+    elseif header.partialTankNames then
+        header.partialTankNames:Hide()
     end
     local candidates = header.candidates
     local roleFilter = not nameList and "TANK" or nil
@@ -214,6 +292,13 @@ function ns.ApplyTankSelection(header, fullName, excludedNames, orderedTankNames
             candidates:SetAttribute("nameList", nil)
         end
     end
+    -- Roster events can reach the role module before the native header has
+    -- removed the old party's child. Re-read it before arming the fallback.
+    if allowFallback then
+        candidates:SetAttribute("roleRefresh", (candidates:GetAttribute("roleRefresh") or 0) + 1)
+    end
+    header.button:SetAttribute("otherPartyWaits", otherPartyWaits or nil)
+    header.button:SetAttribute("allowPartyTankFallback", allowFallback or nil)
     -- A new or retired segment can change the result with no change to any
     -- individual roster slot. All preference writes are outside lockdown.
     SecureHandlerExecute(header.button, [[self:RunAttribute("selectTank")]])
@@ -238,12 +323,25 @@ function ns.CreateGroupVisibility(card, targetButton)
     shield:SetPropagateMouseClicks(false)
     shield:RegisterForClicks("LeftButtonUp")
     SecureHandlerSetFrameRef(shield, "card", card)
+    SecureHandlerSetFrameRef(shield, "targetButton", targetButton)
+    -- A finder party and a premade party can disagree about a manual tank.
+    -- WoW's secure roster cannot tell these two five-player groups apart.
+    shield:SetAttribute("_onstate-combat", [[
+        local button = self:GetFrameRef("targetButton")
+        button:SetAttribute("combat", newstate == "combat")
+        button:RunAttribute("selectTank")
+    ]])
     shield:SetAttribute("_onstate-group", [[
         local card = self:GetFrameRef("card")
         if newstate == "group" then
             card:Show()
             self:Show()
         else
+            local button = self:GetFrameRef("targetButton")
+            if button:GetFrameRef("candidates"):GetAttribute("nameList") then
+                button:SetAttribute("allowPartyTankFallback", true)
+            end
+            button:RunAttribute("selectTank")
             card:Hide()
             self:Hide()
         end
@@ -270,5 +368,6 @@ function ns.CreateGroupVisibility(card, targetButton)
     -- A stable "group" state preserves the fold across party/raid updates.
     -- Blizzard reopens the card on the next solo-to-group transition.
     RegisterStateDriver(shield, "group", "[group] group; solo")
+    RegisterStateDriver(shield, "combat", "[combat] combat; peace")
     return shield
 end

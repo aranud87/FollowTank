@@ -4,6 +4,7 @@
 
 ### English
 
+- **Tank tracking in a new party.** If your saved tank is absent when you join, the frame follows an eligible tank reported by WoW and keeps your saved choice. If your manually chosen tank leaves the current party temporarily, the frame waits for their return. A separate marking button can appear for the designated player.
 - **Per-character party markers.** Both roles start at **None**, including on upgrade. This supersedes the beta.01 roadmap’s proposed triangle and diamond defaults. Each role with a selected symbol can have a button. With both roles off before the election, you leave the offer to another eligible player. If you already hold the offer, setting both to **None** ends it for the entire party, even briefly during a transfer.
 - **Changing a marker.** To move your only symbol to the other role during an offer, first replace it with a symbol unused anywhere in the party or on enemies. A symbol already in use can close that role for the rest of the formation. The tooltip now updates when the recipient changes under the pointer.
 - **Choosing who can mark.** FollowTank checks the roster and roles again just before claiming and committing. A copy loaded mid-party can learn the group ID from a peer without restarting an otherwise unchanged election. A change that becomes readable after the commitment can leave the designated player with no eligible recipient.
@@ -11,6 +12,7 @@
 
 ### Français
 
+- **Suivi du tank dans un nouveau groupe.** Si votre tank mémorisé est absent à votre arrivée, la case suit un tank admissible indiqué par WoW et conserve votre choix. Si votre tank désigné s’absente temporairement du groupe en cours, la case attend son retour. Le bouton de marquage peut apparaître chez le joueur désigné pour poser les marques.
 - **Marques par personnage.** Les deux rôles démarrent sur **Aucune**, y compris après mise à jour. Ce choix remplace le triangle et le losange envisagés dans la feuille de route de la beta.01. Seuls les rôles configurés peuvent avoir un bouton. Avec deux marques désactivées avant la désignation, vous laissez la main à un autre joueur équipé. Si vous détenez déjà la proposition, tout passage par deux choix **Aucune** y met fin pour le groupe, même brièvement pendant un transfert.
 - **Changement de marque.** Pour transférer votre seule icône en cours de proposition, remplacez-la d’abord par un symbole inutilisé sur les membres du groupe comme sur les ennemis. Un symbole déjà pris peut clore le rôle pour le reste de la formation. L’infobulle suit désormais le destinataire quand il change sous le pointeur.
 - **Désignation.** FollowTank relit la composition et les rôles juste avant la candidature et l’engagement. Une copie chargée en cours de groupe peut apprendre l’identifiant du groupe auprès d’un pair sans recommencer une élection dont les autres conditions sont identiques. Un changement lisible seulement après l’engagement peut laisser le joueur désigné sans destinataire admissible.

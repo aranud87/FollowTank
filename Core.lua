@@ -1,5 +1,6 @@
 local _, ns = ...
 local T = ns.T
+ns.RegisterPartyTankEvents()
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local REFRESH_INTERVAL = 0.2
@@ -150,7 +151,7 @@ local function initializeCard()
     local awaitingRoleSequence
     local function refreshDisplay()
         if not frame:IsVisible() or not IsInGroup() then return end
-        if not ns.GetPinnedTank() then
+        if ns.IsAutomaticTankSelection(header) then
             -- A notification can precede the role data or never arrive. Read
             -- the same roster order as the secure button on every group tick.
             local tank, checking = ns.GetNativeTankForDisplay(ns.GetExcludedTankSlots(header))
@@ -160,7 +161,10 @@ local function initializeCard()
             end
         end
         -- Manual selection, or the last secure result when roles are restricted.
-        refresh(display, ns.GetTankUnit(header))
+        local tank = ns.GetTankUnit(header)
+        local waitingForGroup = not tank and InCombatLockdown() and not ns.GetPinnedTank()
+            and not ns.IsAutomaticTankSelection(header)
+        refresh(display, tank, waitingForGroup)
     end
     local function invalidate()
         remaining = 0
@@ -183,9 +187,9 @@ local function initializeCard()
     local function reevaluateRoles()
         -- Re-read the secure roster, or await a secure check in combat.
         if not InCombatLockdown() then
-            header:Hide()
-            header:Show()
-        elseif IsInGroup() and not ns.GetPinnedTank() then
+            header.rosters:Hide()
+            header.rosters:Show()
+        elseif IsInGroup() and ns.IsAutomaticTankSelection(header) then
             awaitingRoleSequence = header.button:GetAttribute("roleRefreshSequence") or 0
         end
         refreshDisplay()
@@ -200,10 +204,15 @@ local function initializeCard()
             reevaluateRoles()
         end)
     end
+    local tankSelectionPending = false
     local function applyRoles()
         awaitingRoleSequence = nil
-        local excluded, raidExcluded = ns.GetTankExclusions()
-        ns.ApplyTankSelection(header, ns.GetPinnedTank(), excluded, ns.GetTankChoices(), raidExcluded)
+        tankSelectionPending = InCombatLockdown()
+        if not tankSelectionPending then
+            local excluded, raidExcluded = ns.GetTankExclusions()
+            ns.ApplyTankSelection(header, ns.GetPinnedTank(), excluded, ns.GetTankChoices(), raidExcluded,
+                ns.OtherPartyWaitsForTank())
+        end
         invalidate()
     end
     applyRoles()
@@ -235,6 +244,7 @@ local function initializeCard()
         elseif event == "PLAYER_REGEN_ENABLED" then
             awaitingRoleSequence = nil
             ns.ApplyPendingRoles()
+            if tankSelectionPending then applyRoles() end
         end
         if event == "DISPLAY_SIZE_CHANGED" or event == "UI_SCALE_CHANGED"
             or event == "PLAYER_REGEN_ENABLED" then

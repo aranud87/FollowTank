@@ -2,7 +2,7 @@ local _, ns = ...
 
 -- The applied choices stay in sync with the protected button. A choice made
 -- in combat is saved separately until PLAYER_REGEN_ENABLED.
-local applied
+local applied, effectiveTank, otherWaits, groupMode
 local listeners = {}
 local partyUnits = { "player", "party1", "party2", "party3", "party4" }
 local roleList = { TANK = "tanks", HEALER = "healers" }
@@ -36,6 +36,122 @@ end
 
 function ns.GetMemberKey(unit)
     if ns.IsGroupPlayer(unit) then return fullName(unit) end
+end
+
+local function tankParties()
+    if type(FollowTankCharacterDB) ~= "table" then FollowTankCharacterDB = {} end
+    if type(FollowTankCharacterDB.tankParties) ~= "table" then FollowTankCharacterDB.tankParties = {} end
+    return FollowTankCharacterDB.tankParties
+end
+
+local function tankParty(key)
+    local parties = tankParties()
+    local party = parties[key]
+    if type(party) ~= "table" or type(party.seen) ~= "table" then
+        party = { seen = {} }
+        parties[key] = party
+    end
+    return party
+end
+
+local function resolvePartyTank()
+    local pin = applied.tanks[1]
+    if not IsInGroup() then return pin end
+    local requested = FollowTankCharacterDB.roles.tanks[1]
+    if not pin and not requested then return end
+    -- partyN/raidN refer to the active group. A premade party retains its
+    -- own history while its members visit a finder group or battleground.
+    local key = IsInGroup(LE_PARTY_CATEGORY_INSTANCE) and "instance" or "home"
+    local seen = tankParty(key).seen
+    for name in pairs(seen) do
+        if name ~= pin and name ~= requested then seen[name] = nil end
+    end
+    if (not pin or seen[pin] == true) and (not requested or seen[requested] == true) then return pin end
+    local raid, readable = IsInRaid(), 0
+    local count = GetNumGroupMembers()
+    if not canaccessvalue(count) or type(count) ~= "number" then return pin end
+    for i = 1, (raid and count or #partyUnits) do
+        local name = ns.GetMemberKey(raid and ("raid" .. i) or partyUnits[i])
+        if name then
+            readable = readable + 1
+            -- A choice queued during combat can leave before it is applied.
+            if name == pin or name == requested then seen[name] = true end
+        end
+    end
+    -- Only a complete party roster can establish that a never-seen pin is
+    -- absent. Once identified in this formation, it reserves its role again.
+    if raid or count < 2 or readable ~= count or seen[pin] == true then return pin end
+end
+
+local function notifyRoles()
+    for _, callback in ipairs(listeners) do callback() end
+end
+
+function ns.OtherPartyWaitsForTank()
+    local pin = applied and applied.tanks[1]
+    if not pin or not IsInGroup(LE_PARTY_CATEGORY_INSTANCE) or not IsInGroup(LE_PARTY_CATEGORY_HOME) then
+        return false
+    end
+    -- While both groups exist, the instance supplies the visible roster.
+    -- Its native tank may be ineligible if the secure button returns home.
+    local home = tankParties().home
+    return type(home) == "table" and type(home.seen) == "table" and home.seen[pin] == true
+end
+
+local function updatePartyTank()
+    local pin = resolvePartyTank()
+    local other = ns.OtherPartyWaitsForTank()
+    local mode = not IsInGroup() and "solo" or (IsInRaid() and "raid" or "party")
+    local changed = pin ~= effectiveTank or other ~= otherWaits or mode ~= groupMode
+    effectiveTank, otherWaits, groupMode = pin, other, mode
+    return changed
+end
+
+local function refreshPartyTank()
+    if applied and updatePartyTank() then notifyRoles() end
+end
+
+function ns.RegisterPartyTankEvents()
+    local frame = CreateFrame("Frame")
+    local queued = false
+    for _, event in ipairs({ "GROUP_FORMED", "GROUP_JOINED", "GROUP_LEFT", "GROUP_ROSTER_UPDATE",
+        "UNIT_NAME_UPDATE", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "ADDON_RESTRICTION_STATE_CHANGED" }) do
+        frame:RegisterEvent(event)
+    end
+    frame:SetScript("OnEvent", function(_, event, category, guid)
+        if event == "GROUP_FORMED" or event == "GROUP_JOINED" or event == "GROUP_LEFT" then
+            if not canaccessvalue(category) then return end
+            local key
+            if category == LE_PARTY_CATEGORY_HOME then key = "home"
+            elseif category == LE_PARTY_CATEGORY_INSTANCE then key = "instance" end
+            if not key then return end
+            local parties = tankParties()
+            local party = parties[key]
+            local previous = type(party) == "table" and party.guid
+            local id = canaccessvalue(guid) and type(guid) == "string" and guid ~= "" and guid
+            if event == "GROUP_LEFT" then
+                if id and (not previous or id == previous) then
+                    parties[key] = nil
+                elseif not id and not IsInGroup(category) then
+                    parties[key] = nil
+                end
+            elseif id then
+                if previous and previous ~= id then parties[key] = nil end
+                -- A late first GUID identifies the party already observed.
+                -- GROUP_LEFT or a different known GUID starts fresh.
+                tankParty(key).guid = id
+            end
+        elseif event == "UNIT_NAME_UPDATE" and (not canaccessvalue(category) or type(category) ~= "string"
+            or not (category == "player" or category:match("^party[1-4]$") or category:match("^raid%d+$"))) then
+            return
+        end
+        if queued then return end
+        queued = true
+        C_Timer.After(0, function()
+            queued = false
+            refreshPartyTank()
+        end)
+    end)
 end
 
 local function groupMemberKeys()
@@ -128,9 +244,7 @@ function ns.GetDisplayRole(unit)
     -- update if we cannot yet tell whether a manual choice overrides it.
     if not key and (applied.tanks[1] or applied.healers[1] or next(applied.dps)) then return end
     if raid then return native end
-    -- In a party a manual choice reserves the only marker for this role,
-    -- even when its owner is absent. Otherwise use Blizzard's header order.
-    if applied[list][1] then return end
+    if (native == "TANK" and ns.GetPinnedTank()) or (native == "HEALER" and applied.healers[1]) then return end
     for _, slot in ipairs(partyUnits) do
         if UnitIsPlayer(slot) then
             local slotRole = UnitGroupRolesAssigned(slot)
@@ -146,7 +260,11 @@ function ns.GetDisplayRole(unit)
 end
 
 function ns.GetPinnedTank()
-    return applied.tanks[1]
+    local pin = applied.tanks[1]
+    if not pin or not IsInGroup() or IsInRaid() then return pin end
+    -- A marker click can run before the queued roster refresh. Recheck a
+    -- fallback before offering the native tank if the saved tank just arrived.
+    return effectiveTank or resolvePartyTank()
 end
 
 function ns.GetTankChoices()
@@ -192,7 +310,8 @@ end
 
 local function applyRoles(roles)
     applied = roles
-    for _, refresh in ipairs(listeners) do refresh() end
+    updatePartyTank()
+    notifyRoles()
 end
 
 function ns.ApplyPendingRoles()
@@ -252,6 +371,7 @@ end
 local function save(roles)
     FollowTankCharacterDB.roles = roles
     if InCombatLockdown() then
+        refreshPartyTank()
         print("FollowTank — " .. ns.T("ROLE_AFTER_COMBAT"))
     else
         ns.ApplyPendingRoles()

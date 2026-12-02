@@ -27,10 +27,10 @@ The **border** shows your threat against the displayed enemy. **Green** means lo
 
 By default, FollowTank follows the first eligible tank in group order. To override a role, right-click a group member's portrait or unit frame, open **FollowTank**, and choose **Tank**, **Healer**, **DPS**, or **Automatic**. Choosing **DPS** excludes that member from tank tracking and nameplate role icons, even if the game assigns them another role. **Automatic** restores the role reported by the game.
 
-- **In a party**, FollowTank tracks at most one tank and one healer. Choosing a new player for either role replaces your previous choice for that role. If the tank you picked leaves, the frame waits for their return.
+- **In a party**, FollowTank tracks at most one tank and one healer. When you join a new party without your saved tank, the frame follows the first eligible tank reported by WoW. Your manual choice stays saved. If you switch parties in combat and the saved tank has priority in one of them, automatic tracking can wait until combat ends. If your manually chosen tank has been with you in this party and then leaves, the frame waits for their return. Choosing a new player for either role replaces your previous choice for that role.
 - **In a raid**, several tanks and healers can have nameplate role icons. The single target frame follows your most recently chosen tank who is present. If they leave, it follows the next tank in your priority order. Choose **Tank** again on a member to move them to the top.
 
-Role choices are saved per character. A change requested in combat takes effect when combat ends. Use `/ft auto` to clear all your manual tank choices, including absent players. Your healer and DPS choices are preserved.
+Role choices are saved per character. A change requested in combat takes effect when combat ends. Use `/ft auto` to clear all your manual tank choices, including absent players. Your healer and DPS choices are preserved. You can click the target frame to follow your tank’s enemy even when both party markers are set to **None**.
 
 ## Mark the tank and healer in a party
 
@@ -40,7 +40,9 @@ Choose a symbol only for the roles you want to mark. For example, choosing a sta
 
 These markers appear above the characters for everyone in a party of 2–5, including players without FollowTank. A player with both selectors set to **None** steps aside when the party chooses who can offer marks.
 
-Compatible copies announce their presence over WoW's addon channel. A few seconds after the group changes, they choose one player who has a marker configured for a role present in the party. Priority goes to an eligible tank, then a healer, then another member. The designated player sees the buttons next to the expanded target frame and keeps the offer if someone joins later. Click the small shield to expand the frame. The buttons use this player’s marker settings and FollowTank role choices, including manual Tank, Healer or DPS assignments. If a pinned tank or healer is absent, that role’s button stays hidden until the member returns or you clear the pin (right-click the gear, or use `/ft auto` for tanks).
+Compatible copies announce their presence over WoW's addon channel. A few seconds after the group changes, they choose one player who has a marker configured for a role present in the party. Priority goes to an eligible tank, then a healer, then another member. Only the designated player can see the marking buttons next to their expanded target frame. They keep the offer if someone joins later. Click the small shield to expand the frame.
+
+The buttons use the designated player’s settings. In a new party, that player can get a button for the automatically detected tank if the tank is unmarked and the chosen symbol is available. While their frame is waiting for a tank who left this party, the tank button stays hidden. An absent manually chosen healer also keeps the healer button hidden.
 
 If the designated player has configured only the healer and the healer switches to DPS after the election, nobody gets a button. The offer stays with the same player. A button can return when a healer is present again or when that player configures a marker for another eligible role still awaiting a mark.
 
@@ -48,7 +50,7 @@ If you share a first name with another party member, have both markers off and s
 
 The offer only works where the game allows addon messages. Inside dungeons, raids, Mythic+ keystones, boss encounters and PvP matches the buttons stay hidden, so place the marks before you enter. While the game blocks addon messages, while a premade party is inside a dungeon-finder or battleground group, or while a copy cannot confirm its own messages, the offer is only hidden: it comes back when the channel works again. Exception: if a player with FollowTank joins while the other copies are blocked, nobody can answer them, so they may get the buttons themselves; when the channel works again, the offer then ends for the whole group. A copy that does not get its own messages back in time steps aside for the next candidate and retries on its own. A copy whose messages the game refuses keeps its priority and retries on its own, and the other copies wait for it.
 
-Each click places one marker outside combat. The upper slot is reserved for the tank. If only the healer is present, you can mark the healer first. With a tank symbol configured, you can then right-click another member’s portrait and choose **FollowTank → Tank** to offer that symbol in the upper slot.
+Each click places one marker outside combat. The upper slot is reserved for the tank. If only the healer is present, you can mark the healer first. To choose a tank afterwards, right-click another member’s portrait and select **FollowTank → Tank**.
 
 FollowTank leaves an ally’s existing mark in place. If that ally wears a different symbol, you can explicitly choose another unmarked member for the role. If the chosen symbol is already in use elsewhere (including on a dead enemy), FollowTank skips that role for the rest of the group. A mark moved by another player stays where they put it. Changing the recipient or symbol while holding down the button cancels the click. Once a player has been designated, dismissing the offer, setting both roles to **None**, reloading, reconnecting or leaving the party ends the offer for everyone.
 
@@ -95,10 +97,10 @@ La **bordure** indique votre menace sur l’ennemi affiché. **Verte**, la menac
 
 Par défaut, FollowTank suit le premier tank admissible dans l’ordre du groupe. Pour forcer un choix, faites un **clic droit sur le portrait ou le cadre d’un coéquipier → FollowTank**, puis choisissez **Tank**, **Heal**, **DPS** ou **Automatique**. **DPS** exclut ce joueur du suivi et des repères, même si le jeu lui attribue un autre rôle. **Automatique** rétablit le rôle détecté.
 
-- **En groupe (2 à 5 joueurs)**, FollowTank suit au plus un tank et un heal. Un nouveau choix manuel remplace le précédent pour ce rôle. Si votre tank désigné quitte le groupe, la case attend son retour.
+- **En groupe (2 à 5 joueurs)**, FollowTank suit au plus un tank et un heal. Si vous rejoignez un nouveau groupe sans votre tank mémorisé, la case suit le premier tank admissible indiqué par WoW. Votre choix manuel reste mémorisé. Si vous changez de groupe en combat et que le tank mémorisé a la priorité dans l’un des groupes, le suivi automatique peut attendre la fin du combat. Si votre tank désigné était présent dans ce groupe puis s’absente, la case attend son retour. Un nouveau choix manuel remplace le précédent pour ce rôle.
 - **En raid**, plusieurs tanks et heals peuvent porter un repère. La case reste unique. Elle suit le dernier tank désigné encore présent, puis le suivant dans votre ordre de choix si le premier part. Désignez à nouveau un tank pour le rendre prioritaire.
 
-Les choix sont mémorisés par personnage. Une modification demandée en combat prend effet à sa fin. La commande `/ft auto` efface toutes vos désignations de tank, y compris celles des absents, et conserve vos choix Heal et DPS.
+Les choix sont mémorisés par personnage. Une modification demandée en combat prend effet à sa fin. La commande `/ft auto` efface toutes vos désignations de tank, y compris celles des absents, et conserve vos choix Heal et DPS. Vous pouvez cliquer sur la case pour cibler l’ennemi du tank même si les deux marques de groupe sont réglées sur **Aucune**.
 
 ### Marquer le tank et le heal en groupe
 
@@ -108,7 +110,9 @@ Choisissez un symbole pour chaque rôle que vous souhaitez marquer. Par exemple,
 
 En groupe de 2 à 5, tout le monde voit ces marques au-dessus des personnages, y compris les joueurs sans FollowTank. Un joueur qui laisse ses deux choix sur **Aucune** passe son tour lors de la désignation du joueur qui proposera les marques.
 
-Les copies compatibles se signalent sur le canal d’addons de WoW. Quelques secondes après un changement de groupe, elles désignent un joueur qui a choisi une marque pour un rôle présent. Parmi ces joueurs, la priorité va au tank, puis au heal, puis à un autre membre. Le joueur désigné voit les boutons à côté de la case de ciblage dépliée et garde la proposition si quelqu’un rejoint le groupe. Cliquez sur le petit bouclier pour déplier la case. Les boutons suivent les symboles et les rôles choisis par ce joueur dans FollowTank, y compris une désignation manuelle Tank, Heal ou DPS. Si le tank ou le heal désigné est absent, son bouton reste masqué jusqu’à son retour ou jusqu’au retrait de ce choix (clic droit sur l’engrenage, ou `/ft auto` pour un tank).
+Les copies compatibles se signalent sur le canal d’addons de WoW. Quelques secondes après un changement de groupe, elles désignent un joueur qui a choisi une marque pour un rôle présent. Parmi ces joueurs, la priorité va au tank, puis au heal, puis à un autre membre. Seul le joueur désigné peut voir les boutons de marquage à côté de sa case de ciblage dépliée. Il garde la proposition si quelqu’un rejoint le groupe. Cliquez sur le petit bouclier pour déplier la case.
+
+Les boutons suivent les réglages du joueur désigné. Dans un nouveau groupe, ce joueur peut voir un bouton pour le tank détecté automatiquement si ce tank ne porte pas de marque et que le symbole choisi est libre. Tant que sa case attend le retour d’un tank qui a quitté ce groupe, le bouton du tank reste masqué. L’absence d’un heal choisi manuellement masque aussi le bouton du heal.
 
 Si le joueur désigné a configuré seulement le heal et que celui-ci passe DPS après la désignation, personne n’a de bouton. La proposition reste au même joueur. Un bouton peut revenir lorsqu’un heal est de nouveau présent ou que le joueur désigné configure un symbole pour un autre rôle admissible qui reste à marquer.
 
@@ -116,7 +120,7 @@ Si vous partagez un prénom avec un autre membre, que vos deux marques sont dés
 
 La proposition ne fonctionne que là où le jeu autorise les messages d’addons : en donjon, en raid, en clé mythique+, en rencontre de boss et en JcJ, les boutons restent masqués. Posez donc les marques avant d’entrer. Tant que le jeu bloque ces messages, qu’un groupe préformé se trouve dans un groupe de recherche ou de champ de bataille, ou qu’une copie ne reçoit pas l’écho de ses propres messages, la proposition est seulement masquée : elle revient quand le canal fonctionne de nouveau. Exception : si un joueur équipé de FT rejoint le groupe pendant que les autres copies sont bloquées, personne ne peut lui répondre et il peut recevoir lui-même les boutons ; quand le canal fonctionne de nouveau, la proposition prend alors fin pour tout le groupe. Une copie qui ne reçoit pas à temps l’écho de ses propres messages s’efface devant le candidat suivant et réessaie seule. Une copie dont le jeu refuse les messages garde sa priorité et réessaie seule, et les autres copies l’attendent.
 
-Chaque clic pose une marque hors combat. La place du haut est réservée au tank. Si seul le heal est présent, vous pouvez le marquer en premier. Si vous avez aussi configuré un symbole pour le tank, un clic droit sur le portrait d’un autre membre, puis **FollowTank → Tank**, permet de proposer ce symbole à la place du haut.
+Chaque clic pose une marque hors combat. La place du haut est réservée au tank. Si seul le heal est présent, vous pouvez le marquer en premier. Pour choisir ensuite un tank, faites un clic droit sur le portrait d’un autre membre et sélectionnez **FollowTank → Tank**.
 
 FT préserve la marque d’un allié qui en porte déjà une. Si son symbole est différent, vous pouvez désigner manuellement un autre membre sans marque pour ce rôle. Si le symbole choisi est déjà pris ailleurs, y compris sur un ennemi mort, FT passe ce rôle pour le reste du groupe. Une marque déplacée par un joueur reste là où il l’a posée. Changer de destinataire ou de symbole pendant l’appui annule le clic. Une fois désigné, le joueur met fin à la proposition pour tout le groupe s’il la ferme, règle les deux rôles sur **Aucune**, recharge son interface, se reconnecte ou quitte le groupe.
 
