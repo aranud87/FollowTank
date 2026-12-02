@@ -181,9 +181,9 @@ local function observe(r)
     end)
 end
 
--- Beta.01 suspends on a normal presence packet from an ambiguous name.
--- Until the transport echoes a unique name, a passive namesake only probes
--- for state. It still relays decisions missing from another copy.
+-- Before closure, a rank-zero namesake without a unique Q echo probes when
+-- both symbols are off or a departure has barred its candidacy. It can still
+-- relay missing state in a P, which suspends beta.01 if the sender is ambiguous.
 local function listening(r)
     return r.rank == 0 and not r.uniqueSender and session.done ~= 3
         and (session.passiveDiscovery == "memberLeft" or not ns.IsGroupMarkingEnabled())
@@ -249,6 +249,8 @@ local function receive(receivedPrefix, payload, distribution, sender)
                 return
             end
             session.guid, r.guid = guid, guid
+            -- This round's key ends with the empty GUID it was created with.
+            signature = signature .. guid
             -- Reconfirm the state for this epoch, even for an observer that
             -- cannot send a normal H on the beta.01 channel.
             send(listening(r) and "Q" or "H")
@@ -414,17 +416,18 @@ function refresh(retry)
     session.guid = groupIDs[category] or (session.category == category and session.guid) or nil
     session.category = category
     if session.passiveDiscovery == "pending" and session.members and not session.owner then
-        -- A silent beta.01 owner may have left before this observer could
-        -- identify it. Abstain locally in this formation; other copies keep
-        -- their offers. A new formation starts with a fresh session.
+        -- Any member missing from the previous roster triggers local abstention
+        -- while discovery is pending and the owner is unknown. An identified
+        -- owner or a new formation clears it.
         for formerMember in pairs(session.members) do
             if not roster[formerMember] then session.passiveDiscovery = "memberLeft"; break end
         end
     end
     session.members = roster
     local role = UnitGroupRolesAssigned("player")
-    -- Rank zero still exchanges the formation's state with other copies,
-    -- including beta.01. Only compete if we have a configured role here.
+    -- A candidate needs a configured role present here. A recorded departure
+    -- can force rank zero even then. Rank-zero discovery can use H or Q.
+    -- Beta.01 ignores Q.
     local rank = hasRole and session.passiveDiscovery ~= "memberLeft"
         and (canaccessvalue(role) and ranks[role] or 3) or 0
     local key = table.concat(names, "|") .. ":" .. distribution .. ":" .. rank .. ":" .. guid

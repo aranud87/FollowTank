@@ -1,9 +1,20 @@
 # FollowTank changelog
 
-## In development / En développement
+## Candidate « beta.02 » · In development / En développement
 
-- **English.** Each character can now choose a separate party marker for the tank and healer. Both start at **None**, including after upgrading from beta.01. Picking a symbol for just one role enables only that role’s button. A player with both roles set to **None** leaves the offer to another eligible player.
-- **Français.** Chaque personnage peut choisir séparément la marque de groupe du tank et du heal. Les deux choix démarrent sur **Aucune**, y compris après la beta.01. Choisir un symbole pour un seul rôle active uniquement le bouton de ce rôle. Avec les deux marques désactivées, le personnage passe son tour et un autre joueur équipé peut proposer les siennes.
+### English
+
+- **Per-character party markers.** Both roles start at **None**, including on upgrade. This supersedes the beta.01 roadmap’s proposed triangle and diamond defaults. Each role with a selected symbol can have a button. With both roles off before the election, you leave the offer to another eligible player. If you already hold the offer, setting both to **None** ends it for the entire party, even briefly during a transfer.
+- **Changing a marker.** To move your only symbol to the other role during an offer, first replace it with a symbol unused anywhere in the party or on enemies. A symbol already in use can close that role for the rest of the formation. The tooltip now updates when the recipient changes under the pointer.
+- **Choosing who can mark.** FollowTank checks the roster and roles again just before claiming and committing. A copy loaded mid-party can learn the group ID from a peer without restarting an otherwise unchanged election. A change that becomes readable after the commitment can leave the designated player with no eligible recipient.
+- **Mixed versions and shared first names.** Copies still coordinate with beta.01. In simulation, a player with both roles off can leave the offer to a peer even when they share a first name with another member. Under some simulated short-name deliveries, joins or enabling a marker can still hide the designated player’s buttons. The sender format and these effects need an in-game check.
+
+### Français
+
+- **Marques par personnage.** Les deux rôles démarrent sur **Aucune**, y compris après mise à jour. Ce choix remplace le triangle et le losange envisagés dans la feuille de route de la beta.01. Seuls les rôles configurés peuvent avoir un bouton. Avec deux marques désactivées avant la désignation, vous laissez la main à un autre joueur équipé. Si vous détenez déjà la proposition, tout passage par deux choix **Aucune** y met fin pour le groupe, même brièvement pendant un transfert.
+- **Changement de marque.** Pour transférer votre seule icône en cours de proposition, remplacez-la d’abord par un symbole inutilisé sur les membres du groupe comme sur les ennemis. Un symbole déjà pris peut clore le rôle pour le reste de la formation. L’infobulle suit désormais le destinataire quand il change sous le pointeur.
+- **Désignation.** FollowTank relit la composition et les rôles juste avant la candidature et l’engagement. Une copie chargée en cours de groupe peut apprendre l’identifiant du groupe auprès d’un pair sans recommencer une élection dont les autres conditions sont identiques. Un changement lisible seulement après l’engagement peut laisser le joueur désigné sans destinataire admissible.
+- **Versions mixtes et prénoms partagés.** La coordination fonctionne aussi avec la beta.01. En simulation, un homonyme ayant désactivé ses deux marques peut laisser la proposition à un autre joueur. Dans certains scénarios où le jeu transmet seulement le prénom, une arrivée ou l’activation d’une marque peut encore masquer les boutons du joueur désigné. Le format de l’émetteur et ces effets restent à vérifier en jeu.
 
 ## 1.0.0-beta.01 · 2026-12-01
 

@@ -7,7 +7,8 @@ local translations = {
     enUS = {
         SETTINGS_GROUP_MARKS = "Party markers (2–5 players)",
         GROUP_MARK_NAMES = { [0] = "None", "Star", "Circle", "Diamond", "Triangle", "Moon", "Square", "Cross", "Skull" },
-        GROUP_MARKS_UNIQUE = "Each symbol can mark one target at a time. To transfer it, choose another symbol for its current role, then select the freed symbol for the other role.",
+        GROUP_MARKS_UNIQUE = "Each symbol can mark one target at a time. To transfer one, give its current role another symbol that no ally or enemy is wearing. Then assign the original symbol to the other role.",
+        GROUP_MARKS_LAST = "If you are the designated player, setting your last marker to None ends this party’s offer, even if you choose another symbol right away.",
         GROUP_MARKS_TITLE = "Party markers",
         GROUP_MARK_TANK = "Mark tank",
         GROUP_MARK_HEALER = "Mark healer",
@@ -60,7 +61,8 @@ local translations = {
     frFR = {
         SETTINGS_GROUP_MARKS = "Marques de groupe (2 à 5 joueurs)",
         GROUP_MARK_NAMES = { [0] = "Aucune", "Étoile", "Cercle", "Losange", "Triangle", "Lune", "Carré", "Croix", "Crâne" },
-        GROUP_MARKS_UNIQUE = "Un symbole ne peut marquer qu’une cible à la fois. Pour le transférer, choisissez un autre symbole pour le rôle actuel, puis le symbole libéré pour l’autre rôle.",
+        GROUP_MARKS_UNIQUE = "Un symbole ne peut marquer qu’une cible à la fois. Pour le transférer, choisissez pour son rôle actuel un autre symbole qu’aucun allié ni ennemi ne porte, puis attribuez le premier à l’autre rôle.",
+        GROUP_MARKS_LAST = "Si vous êtes le joueur désigné, régler votre dernière marque sur « Aucune » clôt la proposition pour tout le groupe, même si vous choisissez un symbole juste après.",
         GROUP_MARKS_TITLE = "Marques du groupe",
         GROUP_MARK_TANK = "Marquer le tank",
         GROUP_MARK_HEALER = "Marquer le heal",
@@ -113,7 +115,8 @@ local translations = {
     deDE = {
         SETTINGS_GROUP_MARKS = "Zielmarkierungen für Gruppen (2–5 Spieler)",
         GROUP_MARK_NAMES = { [0] = "Keine", "Stern", "Kreis", "Diamant", "Dreieck", "Mond", "Quadrat", "Kreuz", "Totenschädel" },
-        GROUP_MARKS_UNIQUE = "Jedes Symbol kann nur ein Ziel gleichzeitig markieren. Wähle für die bisherige Rolle ein anderes Symbol. Danach kannst du das frei gewordene Symbol der anderen Rolle zuweisen.",
+        GROUP_MARKS_UNIQUE = "Jedes Symbol kann nur ein Ziel gleichzeitig markieren. Um ein Symbol zu übertragen, wähle für seine bisherige Rolle ein anderes Symbol, das weder Verbündete noch Gegner tragen. Weise dann das ursprüngliche Symbol der anderen Rolle zu.",
+        GROUP_MARKS_LAST = "Wenn du für die Markierungen zuständig bist und für dein letztes Symbol „Keine“ wählst, endet das Angebot für die ganze Gruppe. Das gilt auch, wenn du gleich wieder ein Symbol wählst.",
         GROUP_MARKS_TITLE = "Gruppenmarkierungen",
         GROUP_MARK_TANK = "Tank markieren",
         GROUP_MARK_HEALER = "Heiler markieren",
@@ -166,7 +169,8 @@ local translations = {
     itIT = {
         SETTINGS_GROUP_MARKS = "Simboli di gruppo (2–5 giocatori)",
         GROUP_MARK_NAMES = { [0] = "Nessuno", "Stella", "Cerchio", "Rombo", "Triangolo", "Luna", "Quadrato", "Croce", "Teschio" },
-        GROUP_MARKS_UNIQUE = "Ogni simbolo può contrassegnare un solo bersaglio alla volta. Per trasferirlo, scegli un altro simbolo per il ruolo attuale, poi assegna quello liberato all’altro ruolo.",
+        GROUP_MARKS_UNIQUE = "Ogni simbolo può contrassegnare un solo bersaglio alla volta. Per trasferirlo, scegli per il ruolo attuale un altro simbolo che nessun alleato o nemico porta. Poi assegna il simbolo originale all’altro ruolo.",
+        GROUP_MARKS_LAST = "Se sei il giocatore designato, impostare l’ultimo simbolo su «Nessuno» chiude la proposta per tutto il gruppo, anche se scegli subito un altro simbolo.",
         GROUP_MARKS_TITLE = "Simboli del gruppo",
         GROUP_MARK_TANK = "Segna il tank",
         GROUP_MARK_HEALER = "Segna il guaritore",
@@ -219,7 +223,8 @@ local translations = {
     esES = {
         SETTINGS_GROUP_MARKS = "Marcas de grupo (2–5 jugadores)",
         GROUP_MARK_NAMES = { [0] = "Ninguna", "Estrella", "Círculo", "Rombo", "Triángulo", "Luna", "Cuadrado", "Cruz", "Calavera" },
-        GROUP_MARKS_UNIQUE = "Cada símbolo solo puede marcar a un objetivo a la vez. Para transferirlo, elige otro símbolo para el rol actual y luego asigna el símbolo que quedó libre al otro rol.",
+        GROUP_MARKS_UNIQUE = "Cada símbolo solo puede marcar a un objetivo a la vez. Para transferirlo, elige para el rol actual otro símbolo que no lleve ningún aliado ni enemigo y asigna el símbolo original al otro rol.",
+        GROUP_MARKS_LAST = "Si eres el jugador designado, elegir «Ninguna» para tu última marca cierra la propuesta para todo el grupo, aunque elijas otro símbolo justo después.",
         GROUP_MARKS_TITLE = "Marcas del grupo",
         GROUP_MARK_TANK = "Marcar al tanque",
         GROUP_MARK_HEALER = "Marcar al sanador",
@@ -272,7 +277,8 @@ local translations = {
     ptBR = {
         SETTINGS_GROUP_MARKS = "Marcadores de grupo (2 a 5 jogadores)",
         GROUP_MARK_NAMES = { [0] = "Nenhum", "Estrela", "Círculo", "Diamante", "Triângulo", "Lua", "Quadrado", "Cruz", "Caveira" },
-        GROUP_MARKS_UNIQUE = "Cada símbolo só pode marcar um alvo por vez. Para transferi-lo, escolha outro símbolo para a função atual e depois atribua o símbolo que ficou livre à outra função.",
+        GROUP_MARKS_UNIQUE = "Cada símbolo só pode marcar um alvo por vez. Para transferi-lo, escolha para a função atual outro símbolo que nenhum aliado ou inimigo esteja usando. Depois atribua o símbolo original à outra função.",
+        GROUP_MARKS_LAST = "Se você for o jogador designado, escolher “Nenhum” para o último marcador encerra a oferta para todo o grupo, mesmo que você escolha outro símbolo logo depois.",
         GROUP_MARKS_TITLE = "Marcadores do grupo",
         GROUP_MARK_TANK = "Marcar tanque",
         GROUP_MARK_HEALER = "Marcar curador",
@@ -325,7 +331,8 @@ local translations = {
     ruRU = {
         SETTINGS_GROUP_MARKS = "Метки группы (2–5 игроков)",
         GROUP_MARK_NAMES = { [0] = "Нет", "Звезда", "Круг", "Ромб", "Треугольник", "Полумесяц", "Квадрат", "Крест", "Череп" },
-        GROUP_MARKS_UNIQUE = "Одним символом можно пометить только одну цель. Выберите другой символ для текущей роли, затем назначьте освободившийся символ другой роли.",
+        GROUP_MARKS_UNIQUE = "Одним символом можно пометить только одну цель. Чтобы передать его другой роли, выберите для текущей роли другой символ, которого нет ни на союзниках, ни на противниках. Затем назначьте исходный символ другой роли.",
+        GROUP_MARKS_LAST = "Если вас выбрали для расстановки меток, выбор «Нет» для последней метки закроет предложение для всей группы, даже если вы сразу выберете другой символ.",
         GROUP_MARKS_TITLE = "Метки группы",
         GROUP_MARK_TANK = "Пометить танка",
         GROUP_MARK_HEALER = "Пометить лекаря",
@@ -378,7 +385,8 @@ local translations = {
     koKR = {
         SETTINGS_GROUP_MARKS = "파티 징표 (2~5인)",
         GROUP_MARK_NAMES = { [0] = "없음", "별", "동그라미", "다이아몬드", "세모", "달", "네모", "가위표", "해골" },
-        GROUP_MARKS_UNIQUE = "징표 하나는 한 번에 한 대상에게만 표시할 수 있습니다. 징표를 옮기려면 현재 역할에서 다른 징표를 선택한 다음, 다른 역할에서 원래 징표를 선택하세요.",
+        GROUP_MARKS_UNIQUE = "징표 하나는 한 번에 한 대상에게만 표시할 수 있습니다. 징표를 옮기려면 현재 역할에서 아군이나 적에게 표시되지 않은 다른 징표를 선택한 다음, 다른 역할에서 원래 징표를 선택하세요.",
+        GROUP_MARKS_LAST = "징표 담당자로 지정된 경우 마지막 징표를 ‘없음’으로 바꾸면 파티 전체의 징표 제안이 종료됩니다. 바로 다른 징표를 선택해도 다시 열리지 않습니다.",
         GROUP_MARKS_TITLE = "파티 징표",
         GROUP_MARK_TANK = "탱커에게 징표 지정",
         GROUP_MARK_HEALER = "힐러에게 징표 지정",
@@ -431,7 +439,8 @@ local translations = {
     zhCN = {
         SETTINGS_GROUP_MARKS = "小队标记（2至5人）",
         GROUP_MARK_NAMES = { [0] = "无", "星星", "圆圈", "菱形", "三角", "月亮", "方块", "十字", "骷髅" },
-        GROUP_MARKS_UNIQUE = "每种标记同时只能用于一个目标。要转移标记，先为当前职责选择其他标记，再为另一职责选择刚腾出的标记。",
+        GROUP_MARKS_UNIQUE = "每种标记同时只能用于一个目标。要转移标记，先为当前职责选择友方和敌方目标都未使用的其他标记，再将原标记分配给另一职责。",
+        GROUP_MARKS_LAST = "如果你是小队指定的标记者，将最后一个标记设为“无”会结束整个小队的标记提示，即使马上重新选择标记也不会恢复。",
         GROUP_MARKS_TITLE = "小队标记",
         GROUP_MARK_TANK = "标记坦克",
         GROUP_MARK_HEALER = "标记治疗",
@@ -484,7 +493,8 @@ local translations = {
     zhTW = {
         SETTINGS_GROUP_MARKS = "小隊標記（2 至 5 人）",
         GROUP_MARK_NAMES = { [0] = "無", "星星", "圓圈", "菱形", "三角形", "月亮", "方塊", "叉叉", "骷髏" },
-        GROUP_MARKS_UNIQUE = "每種標記同時只能用在一個目標上。若要轉移標記，請先為目前的職責選擇其他標記，再將空出的標記指派給另一個職責。",
+        GROUP_MARKS_UNIQUE = "每種標記同時只能用在一個目標上。若要轉移標記，請先為目前的職責選擇友方和敵方目標都未使用的其他標記，再將原本的標記指派給另一個職責。",
+        GROUP_MARKS_LAST = "如果你是小隊指定的標記者，將最後一個標記設為「無」會結束整個小隊的標記提示，即使馬上重新選擇標記也不會恢復。",
         GROUP_MARKS_TITLE = "小隊標記",
         GROUP_MARK_TANK = "標記坦克",
         GROUP_MARK_HEALER = "標記補師",

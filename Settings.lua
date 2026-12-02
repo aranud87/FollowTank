@@ -104,6 +104,16 @@ function ns.RegisterOptions(layout, setLocked, resetLayout)
     end)
     local marksLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     marksLabel:SetPoint("TOPLEFT", sizeMenu, "BOTTOMLEFT", 0, -28)
+    local marksHint = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    local function refreshMarksHint()
+        local hint = ns.T("GROUP_MARKS_UNIQUE")
+        local tankEnabled = ns.GetGroupMarkIndex("TANK") ~= nil
+        local healerEnabled = ns.GetGroupMarkIndex("HEALER") ~= nil
+        if tankEnabled ~= healerEnabled then
+            hint = hint .. "\n\n" .. ns.T("GROUP_MARKS_LAST")
+        end
+        marksHint:SetText(hint)
+    end
     local markMenus = {}
     local function addMarkMenu(role, offset)
         local otherRole = otherMarkRole[role]
@@ -113,6 +123,7 @@ function ns.RegisterOptions(layout, setLocked, resetLayout)
         local function selectMark(index)
             setGroupMark(role, index)
             markMenus[otherRole]:GenerateMenu()
+            refreshMarksHint()
         end
         local label, menu = addDropdown(marksLabel, function(_, root)
             local names = ns.T("GROUP_MARK_NAMES")
@@ -128,7 +139,6 @@ function ns.RegisterOptions(layout, setLocked, resetLayout)
     end
     local tankLabel = addMarkMenu("TANK", 0)
     local healerLabel = addMarkMenu("HEALER", 177)
-    local marksHint = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     marksHint:SetPoint("TOPLEFT", markMenus.TANK, "BOTTOMLEFT", 0, -8)
     marksHint:SetWidth(350)
     marksHint:SetJustifyH("LEFT")
@@ -150,7 +160,7 @@ function ns.RegisterOptions(layout, setLocked, resetLayout)
         marksLabel:SetText(ns.T("SETTINGS_GROUP_MARKS"))
         tankLabel:SetText(ns.T("ROLE_TANK"))
         healerLabel:SetText(ns.T("ROLE_HEALER"))
-        marksHint:SetText(ns.T("GROUP_MARKS_UNIQUE"))
+        refreshMarksHint()
         refreshLock()
         languageMenu:GenerateMenu()
         sizeMenu:GenerateMenu()
