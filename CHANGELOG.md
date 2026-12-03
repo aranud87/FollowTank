@@ -1,5 +1,21 @@
 # FollowTank changelog
 
+## 1.0.0-beta.03 · 2026-12-04
+
+### English
+
+- **Target the tank’s enemy with a key.** In FollowTank’s options, choose **None**, **Alt**, **Ctrl** or **Shift**, then press the key you want to bind. If another action uses that shortcut, you can review its name and confirm the change. Right-click the key to remove the binding.
+- **Check your target at a glance.** The frame border turns green when you target the tank’s enemy and red when you need to switch or select a target. It turns gray when there is no enemy to compare or WoW cannot compare the targets.
+- **Read your threat on the percentage.** The number is green below 45%, changes gradually to yellow from 45% to 50%, stays yellow until 70%, and turns red at 70%. A restricted percentage appears in gray. A dash means WoW has supplied no percentage.
+- **Find settings in their new order.** The panel lists language first, followed by frame position and size, the targeting shortcut, party markers, and nameplate role icon size.
+
+### Français
+
+- **Ciblez l’ennemi du tank avec une touche.** Dans les options de FollowTank, choisissez **Aucune**, **Alt**, **Ctrl** ou **Maj**, puis appuyez sur la touche à attribuer. Si une autre action utilise ce raccourci, son nom s’affiche et vous pouvez confirmer le changement. Un clic droit sur la touche retire le raccourci.
+- **Vérifiez votre cible sur la bordure.** Elle devient verte si vous ciblez l’ennemi du tank et rouge si vous devez changer de cible ou en sélectionner une. Elle devient grise en l’absence d’ennemi ou si WoW ne peut pas comparer les cibles.
+- **Lisez votre menace sur le pourcentage.** Le chiffre est vert sous 45 %, passe progressivement au jaune entre 45 et 50 %, reste jaune jusqu’à 70 % et devient rouge dès 70 %. Une valeur protégée s’affiche en gris. Un tiret indique que WoW ne fournit aucun pourcentage.
+- **Retrouvez les réglages dans leur nouvel ordre.** La langue apparaît en premier, suivie de la position et de la taille de la case, du raccourci de ciblage, des marques de groupe et de la taille des repères de rôle sur les plaques de nom.
+
 ## 1.0.0-beta.02 · 2026-12-02
 
 ### English

@@ -1,8 +1,8 @@
 # FollowTank
 
-**1.0.0-beta.02** · World of Warcraft: Forever 1.60.1 · Interface 16001 · [Changelog / Notes de version](CHANGELOG.md)
+**1.0.0-beta.03** · World of Warcraft: Forever 1.60.1 · Interface 16001 · [Changelog / Notes de version](CHANGELOG.md)
 
-When your tank switches targets, click the **Tank's target** frame to select the same enemy. The frame shows the tank's name, the enemy's name and health, and your threat against that enemy when the game provides those details. It appears when you join a party or raid, outdoors or in an instance, and hides when you leave. FollowTank works as a standalone addon.
+When your tank switches targets, click the **Tank's target** frame or press your FollowTank key to select the same enemy. The frame shows the tank's name, the enemy's name and health, and your threat against that enemy when the game provides those details. It appears when you join a party or raid, outdoors or in an instance, and hides when you leave. FollowTank works as a standalone addon.
 
 [Lire en français](#français)
 
@@ -16,12 +16,16 @@ When your tank switches targets, click the **Tank's target** frame to select the
 
 | Action | What it does |
 | --- | --- |
-| Left-click the body of the frame | Selects the tank's current enemy, including in combat. If the tank targets a friendly unit or clears their target, you keep your current target. |
+| Left-click the body of the frame or press the assigned key | Selects the tank's current enemy, including in combat. If the tank targets a friendly unit or clears their target, you keep your current target. |
 | Click the small shield | Collapses the frame to the shield. Click it again to expand. |
 | Left-click the gear | Opens FollowTank settings. In combat, the settings open when combat ends. |
 | Right-click the gear, then click a name | Returns that character to automatic role detection. Saved members of your current group appear first. You can also select someone who has left. |
 
-The **border** shows your threat against the displayed enemy. **Green** means low threat, **orange** means you're close to pulling aggro, **red** means you have aggro, and **gray** means the game hasn't supplied a threat state. The percentage shows your threat relative to the threshold for pulling aggro. A dash means the percentage is unavailable.
+To assign a shortcut, click the gear on the frame. Under **Target the tank’s enemy**, choose **None**, **Alt**, **Ctrl** or **Shift** on the left. Click **Choose a key** or the current key on the right, then press the base key. For **Shift + F**, choose **Shift** and press **F**. FollowTank asks for confirmation if the full shortcut is already assigned to another action. Escape cancels capture, and right-clicking clears the displayed shortcut. You can manage secondary shortcuts under **Esc → Options → Keybindings → FollowTank**.
+
+The **border** turns green when you target the same enemy as the tank. It turns red when the tank has an enemy and you target something else or have no target. A gray border means there is no tank enemy to compare, or the game cannot compare the targets.
+
+The **threat percentage** shows how close you are to pulling aggro on that enemy. It is green below 45%, changes gradually from green to yellow between 45% and 50%, stays yellow up to 70%, and turns red at 70%. If the game restricts the value, the number appears in gray. A dash means the percentage is unavailable.
 
 ## Choose who to follow
 
@@ -60,7 +64,7 @@ Converting to a raid ends the offer, even with five people still present. Existi
 
 Enable **friendly nameplates** in WoW to see a shield with a health ring over the tank and a healing cross with a mana ring over the healer. If the game doesn't supply the resource, the icon appears on its own. In instances where Forever restricts friendly nameplates, you can still use the target frame.
 
-Open **Esc → Options → AddOns → FollowTank** to change the size of the nameplate role icons or select one of 12 regional language options. By default, FollowTank uses your game language.
+Open **Esc → Options → AddOns → FollowTank**. The language selector comes first and offers 12 regional options. It uses your game language by default. Below it are frame position and size, the targeting shortcut, party markers, and nameplate role icon size.
 
 Type **`/ft`** to show the editing handles, even while solo. Drag the top bar to move the frame or the bottom-right corner to resize it. Click **Lock** when you're done. The position and size are saved for your account. The default size is 192 × 60 UI units and the minimum is 160 × 54. Use **`/ft reset`** to restore the default position and size.
 
@@ -74,7 +78,7 @@ Copyright (c) 2026 aranud87. FollowTank is distributed under the [MIT License](L
 
 ## Français
 
-Quand le tank change d’ennemi, cliquez sur la case **Cible du tank** pour sélectionner sa nouvelle cible. La case affiche le nom du tank, le nom et la vie de son ennemi, ainsi que votre menace sur lui lorsque le jeu fournit ces informations. Elle apparaît en groupe ou en raid, en extérieur comme en instance, et disparaît en solo. FollowTank fonctionne sans autre addon.
+Quand le tank change d’ennemi, cliquez sur la case **Cible du tank** ou appuyez sur votre raccourci FollowTank pour sélectionner sa nouvelle cible. La case affiche le nom du tank, le nom et la vie de son ennemi, ainsi que votre menace sur lui lorsque le jeu fournit ces informations. Elle apparaît en groupe ou en raid, en extérieur comme en instance, et disparaît en solo. FollowTank fonctionne sans autre addon.
 
 ### Installation
 
@@ -86,12 +90,16 @@ Quand le tank change d’ennemi, cliquez sur la case **Cible du tank** pour sél
 
 | Geste | Résultat |
 | --- | --- |
-| Clic gauche sur le corps de la case | Sélectionne l’ennemi actuel du tank, y compris en combat. Si le tank vise un allié ou perd sa cible, vous gardez votre sélection. |
+| Clic gauche sur le corps de la case ou appui sur la touche attribuée | Sélectionne l’ennemi actuel du tank, y compris en combat. Si le tank vise un allié ou perd sa cible, vous gardez votre sélection. |
 | Clic sur le petit bouclier | Replie la case. Un second clic la rouvre. |
 | Clic gauche sur l’engrenage | Ouvre les options de FollowTank. En combat, elles s’ouvrent à la fin du combat. |
 | Clic droit sur l’engrenage, puis clic sur un nom | Remet ce personnage en automatique. Les membres du groupe apparaissent en premier, et les anciens coéquipiers restent accessibles. |
 
-La **bordure** indique votre menace sur l’ennemi affiché. **Verte**, la menace est basse. **Orange**, vous approchez du seuil de reprise. **Rouge**, vous avez l’aggro. **Grise**, le jeu ne fournit pas cet état. Le pourcentage exprime votre menace par rapport au seuil de reprise d’aggro. Un tiret indique que le chiffre est indisponible.
+Pour attribuer un raccourci, cliquez sur l’engrenage de la case. Sous **Cibler l’ennemi du tank**, choisissez **Aucune**, **Alt**, **Ctrl** ou **Maj** à gauche. À droite, cliquez sur **Choisir une touche** ou sur la touche affichée, puis appuyez sur la touche voulue. Pour **Maj + F**, choisissez **Maj** et appuyez sur **F**. Si la combinaison complète est déjà attribuée, FollowTank affiche le nom de l’action et demande confirmation. Échap annule la saisie et un clic droit retire le raccourci affiché. Les raccourcis secondaires se gèrent dans **Échap → Options → Raccourcis clavier → FollowTank**.
+
+La **bordure** devient verte quand vous ciblez le même ennemi que le tank. Elle devient rouge si le tank vise un ennemi et que vous avez une autre cible ou aucune cible. Elle est grise si le tank ne vise aucun ennemi ou si le jeu ne peut pas comparer les cibles.
+
+Le **pourcentage de menace** indique à quel point vous êtes proche de reprendre l’aggro sur cet ennemi. Il est vert sous 45 %, passe progressivement au jaune entre 45 et 50 %, reste jaune jusqu’au seuil de 70 %, puis devient rouge dès 70 %. Si le jeu protège la valeur, le chiffre s’affiche en gris. Un tiret indique que le pourcentage est indisponible.
 
 ### Choisir les rôles
 
@@ -130,7 +138,7 @@ Dès la conversion en raid, les deux commandes de marquage disparaissent, même 
 
 Activez les **plaques de noms alliées** dans WoW pour voir le bouclier du tank et son anneau de vie, ainsi que la croix du heal et son anneau de mana. L’icône apparaît seule quand sa ressource est indisponible. Dans les instances où Forever protège les plaques alliées, la case flottante reste accessible.
 
-Les réglages se trouvent sous **Échap → Options → AddOns → FollowTank**. Vous pouvez choisir la taille des repères de rôle sur les plaques et la langue de l’addon parmi 12 variantes régionales. Par défaut, FollowTank utilise la langue du jeu.
+Ouvrez **Échap → Options → AddOns → FollowTank**. Le premier réglage permet de choisir parmi 12 variantes régionales et utilise la langue du jeu par défaut. Vous trouverez ensuite la position et la taille de la case, le raccourci de ciblage, les marques de groupe et la taille des repères de rôle sur les plaques de nom.
 
 Tapez **`/ft`** pour afficher les poignées, même en solo. Déplacez la case par la barre du haut et ajustez sa taille par le coin inférieur droit. Cliquez sur **Verrouiller** pour terminer. La position et la taille sont mémorisées pour le compte. La case mesure 192 × 60 unités par défaut et peut descendre à 160 × 54. **`/ft réinitialiser`** restaure le placement initial.
 

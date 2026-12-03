@@ -63,8 +63,27 @@ function ns.RegisterOptions(layout, setLocked, resetLayout)
     title:SetPoint("TOPLEFT", 20, -20)
     title:SetText("FollowTank")
 
+    local function addDropdown(above, buildMenu, width, offset, gap)
+        local label = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+        label:SetPoint("TOPLEFT", above, "BOTTOMLEFT", offset or 0, gap or -16)
+        local dropdown = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
+        dropdown:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -8)
+        dropdown:SetWidth(width or 350)
+        dropdown:SetupMenu(buildMenu)
+        return label, dropdown
+    end
+    local function languageSelected(code)
+        return code == ns.GetLanguage()
+    end
+    local language, languageMenu = addDropdown(title, function(_, root)
+        for _, choice in ipairs(ns.languageChoices) do
+            local text = choice.value == "auto" and ns.GetAutoLanguageLabel() or choice.label
+            root:CreateRadio(text, languageSelected, ns.SetLanguage, choice.value)
+        end
+    end)
+
     local placement = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    placement:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -28)
+    placement:SetPoint("TOPLEFT", languageMenu, "BOTTOMLEFT", 0, -14)
     local edit = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     edit:SetPoint("TOPLEFT", placement, "BOTTOMLEFT", 0, -10)
     edit:SetSize(350, 28)
@@ -76,34 +95,10 @@ function ns.RegisterOptions(layout, setLocked, resetLayout)
     reset:SetSize(173, 28)
     reset:SetScript("OnClick", resetLayout)
 
-    local function addDropdown(above, buildMenu, width, offset, gap)
-        local label = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-        label:SetPoint("TOPLEFT", above, "BOTTOMLEFT", offset or 0, gap or -28)
-        local dropdown = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
-        dropdown:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -8)
-        dropdown:SetWidth(width or 350)
-        dropdown:SetupMenu(buildMenu)
-        return label, dropdown
-    end
-    local function languageSelected(code)
-        return code == ns.GetLanguage()
-    end
-    local language, languageMenu = addDropdown(lock, function(_, root)
-        for _, choice in ipairs(ns.languageChoices) do
-            local text = choice.value == "auto" and ns.GetAutoLanguageLabel() or choice.label
-            root:CreateRadio(text, languageSelected, ns.SetLanguage, choice.value)
-        end
-    end)
-    local function sizeSelected(choice)
-        return choice == markerSize
-    end
-    local sizeLabel, sizeMenu = addDropdown(languageMenu, function(_, root)
-        for _, choice in ipairs({ "small", "medium", "large" }) do
-            root:CreateRadio(ns.T("MARKER_SIZE_" .. choice:upper()), sizeSelected, setMarkerSize, choice)
-        end
-    end)
+    local binding = ns.CreateBindingOptions(panel, lock)
+
     local marksLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    marksLabel:SetPoint("TOPLEFT", sizeMenu, "BOTTOMLEFT", 0, -28)
+    marksLabel:SetPoint("TOPLEFT", binding, "BOTTOMLEFT", 0, -16)
     local marksHint = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     local function refreshMarksHint()
         local hint = ns.T("GROUP_MARKS_UNIQUE")
@@ -142,6 +137,15 @@ function ns.RegisterOptions(layout, setLocked, resetLayout)
     marksHint:SetPoint("TOPLEFT", markMenus.TANK, "BOTTOMLEFT", 0, -8)
     marksHint:SetWidth(350)
     marksHint:SetJustifyH("LEFT")
+
+    local function sizeSelected(choice)
+        return choice == markerSize
+    end
+    local sizeLabel, sizeMenu = addDropdown(marksHint, function(_, root)
+        for _, choice in ipairs({ "small", "medium", "large" }) do
+            root:CreateRadio(ns.T("MARKER_SIZE_" .. choice:upper()), sizeSelected, setMarkerSize, choice)
+        end
+    end)
 
     local function refreshLock()
         lock:SetEnabled(not layout.locked)

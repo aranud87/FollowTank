@@ -4,6 +4,22 @@ ns.RegisterPartyTankEvents()
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local REFRESH_INTERVAL = 0.2
+local TARGET_MATCH = CreateColor(0.22, 0.84, 0.48)
+local TARGET_MISMATCH = CreateColor(0.98, 0.24, 0.27)
+
+local function updateTargetBorder(border, enemy)
+    local sameTarget
+    if enemy then
+        sameTarget = UnitExists("target") and UnitIsUnit("target", enemy)
+    end
+    if type(sameTarget) == "boolean" then
+        -- The renderer can use a protected comparison result directly.
+        border:SetVertexColorFromBoolean(sameTarget, TARGET_MATCH, TARGET_MISMATCH)
+    else
+        -- No tank enemy, or the client withheld the comparison.
+        border:SetVertexColor(0.43, 0.46, 0.50)
+    end
+end
 
 local function singleLine(parent, font, align)
     local label = parent:CreateFontString(nil, "OVERLAY", font)
@@ -13,7 +29,11 @@ local function singleLine(parent, font, align)
 end
 
 local function createDisplay(frame)
-    local display = { border = ns.CreateThreatBorder(frame) }
+    local display = {}
+    display.border = frame:CreateTexture(nil, "BORDER")
+    display.border:SetAllPoints(frame)
+    display.border:SetTexture(WHITE)
+    updateTargetBorder(display.border)
     local panel = CreateFrame("Frame", nil, frame)
     panel:SetPoint("TOPLEFT", 2, -2)
     panel:SetPoint("BOTTOMRIGHT", -2, 2)
@@ -123,7 +143,8 @@ local function refresh(display, tank, checking)
         display.health:SetValue(0)
         display.healthText:SetText(display.compact and "—" or T("HEALTH_UNAVAILABLE"))
     end
-    ns.UpdateThreat(display.border, display.threat, enemy)
+    updateTargetBorder(display.border, enemy)
+    ns.UpdateThreat(display.threat, enemy)
 end
 
 local function initializeCard()

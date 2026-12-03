@@ -17,9 +17,12 @@ ns.languageChoices = {
 }
 
 local packs = ns.translations
-local active = packs.enUS
-local detected
+local active
+local ok, locale = pcall(GetLocale)
+local detected = ok and not issecretvalue(locale) and type(locale) == "string" and packs[locale] and locale
 local listeners = {}
+ns.targetBinding = "CLICK FollowTankTargetButton:LeftButton"
+BINDING_HEADER_FOLLOWTANK = "FollowTank"
 
 function ns.T(key)
     return active[key] or packs.enUS[key]
@@ -32,17 +35,15 @@ end
 local function selectPack(choice)
     if choice == "auto" then choice = detected end
     active = packs[choice] or packs.enUS
+    _G["BINDING_NAME_" .. ns.targetBinding] = ns.T("TARGET_TANK_ENEMY")
 end
+-- WoW can index addon bindings before PLAYER_LOGIN loads our language preference.
+selectPack("auto")
 
 function ns.InitializeLanguage()
     -- SavedVariables are available at PLAYER_LOGIN. Upgrades start in auto
     -- mode and keep the existing account-wide frame geometry.
     if type(FollowTankCharacterDB) ~= "table" then FollowTankCharacterDB = {} end
-    local ok, locale = pcall(GetLocale)
-    detected = nil
-    if ok and not issecretvalue(locale) and type(locale) == "string" and packs[locale] then
-        detected = locale
-    end
     local choice = FollowTankCharacterDB.language
     if type(choice) ~= "string" or (choice ~= "auto" and not packs[choice]) then
         choice = "auto"
