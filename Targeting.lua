@@ -136,8 +136,9 @@ function ns.CreateTankHeader(frame, width, height)
     header:SetSize(width, height)
     local button = CreateFrame("Button", "FollowTankTargetButton", header, "SecureActionButtonTemplate")
     button:SetAllPoints(header)
+    -- Let the native action handler choose the targeting phase from ActionButtonUseKeyDown.
+    button:RegisterForClicks("LeftButtonDown", "LeftButtonUp")
     button:SetAttribute("*type1", "macro")
-    button:SetAttribute("useOnKeyDown", false)
     button:SetAttribute("selectTank", selectTank)
     header.button = button
     -- These empty Blizzard headers must keep observing party membership even

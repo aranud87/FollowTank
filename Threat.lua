@@ -15,18 +15,22 @@ function ns.UpdateThreat(label, unit)
     if unit then
         percent = select(3, UnitDetailedThreatSituation("player", unit))
     end
-    if type(percent) == "number" and canaccessvalue(percent) then
-        label:SetTextColor(threatColor(percent))
-        -- Show 70% only once the red threshold is reached.
-        label:SetFormattedText(T("THREAT_PERCENT"), math.floor(percent))
-        return
-    end
-
-    label:SetTextColor(0.72, 0.75, 0.78)
+    local r, g, b = 0.72, 0.75, 0.78
     if type(percent) == "number" then
-        -- The native label can still display a percentage restricted by the game.
+        if canaccessvalue(percent) then
+            r, g, b = threatColor(percent)
+            -- Show 70% only once the red threshold is reached.
+            percent = math.floor(percent)
+        else
+            -- The client can expose the native warning state while protecting the percentage.
+            local state = UnitThreatSituation("player", unit)
+            if canaccessvalue(state) and (state == 1 or state == 2 or state == 3) then
+                r, g, b = 0.98, 0.24, 0.27
+            end
+        end
         label:SetFormattedText(T("THREAT_PERCENT"), percent)
     else
         label:SetText(T("THREAT_UNAVAILABLE"))
     end
+    label:SetTextColor(r, g, b)
 end

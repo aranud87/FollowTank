@@ -160,6 +160,11 @@ function ns.CreateBindingOptions(panel, above)
         local inputKey = GetConvertedKeyOrButton(input)
         if IsKeyPressIgnoredForBinding(inputKey) then return end
         local key = request.modifier == "NONE" and inputKey or request.modifier .. "-" .. inputKey
+        local held = CreateKeyChordStringUsingMetaKeyState(inputKey)
+        if held ~= inputKey and held ~= key then
+            refresh(ns.T("BIND_RELEASE_MODIFIERS"))
+            return
+        end
         local function owner(override) return GetBindingAction(key, override, request.context) or "" end
         local assigned, effective = owner(false), owner(true)
         capture:Hide()

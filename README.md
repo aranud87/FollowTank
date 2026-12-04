@@ -21,11 +21,13 @@ When your tank switches targets, click the **Tank's target** frame or press your
 | Left-click the gear | Opens FollowTank settings. In combat, the settings open when combat ends. |
 | Right-click the gear, then click a name | Returns that character to automatic role detection. Saved members of your current group appear first. You can also select someone who has left. |
 
-To assign a shortcut, click the gear on the frame. Under **Target the tank’s enemy**, choose **None**, **Alt**, **Ctrl** or **Shift** on the left. Click **Choose a key** or the current key on the right, then press the base key. For **Shift + F**, choose **Shift** and press **F**. FollowTank asks for confirmation if the full shortcut is already assigned to another action. Escape cancels capture, and right-clicking clears the displayed shortcut. You can manage secondary shortcuts under **Esc → Options → Keybindings → FollowTank**.
+The key and the left mouse button follow WoW’s action timing. With actions on key down enabled, pressing selects the enemy. With it disabled, releasing selects the enemy.
+
+To assign a shortcut, click the gear on the frame. Under **Target the tank’s enemy**, choose **None**, **Alt**, **Ctrl** or **Shift** on the left. Click **Choose a key** or the current key on the right, then press the base key. For **Shift + F**, choose **Shift** and press **F**. If you hold a different modifier, release it and press the base key again. Escape cancels capture. FollowTank asks for confirmation before reassigning another action’s shortcut. Right-clicking removes the displayed primary shortcut. If a secondary shortcut is configured in **Esc → Options → Keybindings → FollowTank**, it becomes the new primary.
 
 The **border** turns green when you target the same enemy as the tank. It turns red when the tank has an enemy and you target something else or have no target. A gray border means there is no tank enemy to compare, or the game cannot compare the targets.
 
-The **threat percentage** shows how close you are to pulling aggro on that enemy. It is green below 45%, changes gradually from green to yellow between 45% and 50%, stays yellow up to 70%, and turns red at 70%. If the game restricts the value, the number appears in gray. A dash means the percentage is unavailable.
+The **threat percentage** reaches 100% at the threshold for pulling aggro. While the tank holds the enemy, WoW’s own indicator can show a different number because it compares your threat with the tank’s. FollowTank is green below 45%, changes gradually to yellow between 45% and 50%, stays yellow below 70%, and turns red at 70%. If WoW protects the percentage, the number turns red when WoW reports that you exceed the tank’s threat or have aggro. Otherwise the protected number appears in gray. A gray dash means the percentage is unavailable.
 
 ## Choose who to follow
 
@@ -95,11 +97,13 @@ Quand le tank change d’ennemi, cliquez sur la case **Cible du tank** ou appuye
 | Clic gauche sur l’engrenage | Ouvre les options de FollowTank. En combat, elles s’ouvrent à la fin du combat. |
 | Clic droit sur l’engrenage, puis clic sur un nom | Remet ce personnage en automatique. Les membres du groupe apparaissent en premier, et les anciens coéquipiers restent accessibles. |
 
-Pour attribuer un raccourci, cliquez sur l’engrenage de la case. Sous **Cibler l’ennemi du tank**, choisissez **Aucune**, **Alt**, **Ctrl** ou **Maj** à gauche. À droite, cliquez sur **Choisir une touche** ou sur la touche affichée, puis appuyez sur la touche voulue. Pour **Maj + F**, choisissez **Maj** et appuyez sur **F**. Si la combinaison complète est déjà attribuée, FollowTank affiche le nom de l’action et demande confirmation. Échap annule la saisie et un clic droit retire le raccourci affiché. Les raccourcis secondaires se gèrent dans **Échap → Options → Raccourcis clavier → FollowTank**.
+La touche et le clic gauche suivent le réglage de WoW pour le déclenchement des actions. Si l’action à l’appui est activée, l’ennemi est sélectionné quand vous enfoncez la touche ou le bouton. Si elle est désactivée, il est sélectionné au relâchement.
+
+Pour attribuer un raccourci, cliquez sur l’engrenage de la case. Sous **Cibler l’ennemi du tank**, choisissez **Aucune**, **Alt**, **Ctrl** ou **Maj** à gauche. À droite, cliquez sur **Choisir une touche** ou sur la touche affichée, puis appuyez sur la touche voulue. Pour **Maj + F**, choisissez **Maj** et appuyez sur **F**. Si vous maintenez une autre touche de modification, relâchez-la puis appuyez de nouveau sur **F**. Échap annule la saisie. Si la combinaison est déjà attribuée, FollowTank affiche le nom de l’action et demande confirmation. Un clic droit retire le raccourci principal affiché. Si un raccourci secondaire est configuré dans **Échap → Options → Raccourcis clavier → FollowTank**, il devient le raccourci principal.
 
 La **bordure** devient verte quand vous ciblez le même ennemi que le tank. Elle devient rouge si le tank vise un ennemi et que vous avez une autre cible ou aucune cible. Elle est grise si le tank ne vise aucun ennemi ou si le jeu ne peut pas comparer les cibles.
 
-Le **pourcentage de menace** indique à quel point vous êtes proche de reprendre l’aggro sur cet ennemi. Il est vert sous 45 %, passe progressivement au jaune entre 45 et 50 %, reste jaune jusqu’au seuil de 70 %, puis devient rouge dès 70 %. Si le jeu protège la valeur, le chiffre s’affiche en gris. Un tiret indique que le pourcentage est indisponible.
+Le **pourcentage de menace** atteint 100 % au seuil de reprise d’aggro. Tant que le tank tient l’ennemi, l’indicateur de WoW peut afficher un autre chiffre car il compare votre menace à celle du tank. Dans FollowTank, le chiffre est vert sous 45 %, passe progressivement au jaune entre 45 et 50 %, reste jaune en dessous de 70 % et devient rouge dès 70 %. Si WoW protège le pourcentage, le chiffre passe au rouge lorsque le jeu signale que votre menace dépasse celle du tank ou que vous avez l’aggro. Sinon, le chiffre protégé reste gris. Un tiret gris indique que le pourcentage est indisponible.
 
 ### Choisir les rôles
 

@@ -4,17 +4,19 @@
 
 ### English
 
-- **Target the tank’s enemy with a key.** In FollowTank’s options, choose **None**, **Alt**, **Ctrl** or **Shift**, then press the key you want to bind. If another action uses that shortcut, you can review its name and confirm the change. Right-click the key to remove the binding.
-- **Check your target at a glance.** The frame border turns green when you target the tank’s enemy and red when you need to switch or select a target. It turns gray when there is no enemy to compare or WoW cannot compare the targets.
-- **Read your threat on the percentage.** The number is green below 45%, changes gradually to yellow from 45% to 50%, stays yellow until 70%, and turns red at 70%. A restricted percentage appears in gray. A dash means WoW has supplied no percentage.
-- **Find settings in their new order.** The panel lists language first, followed by frame position and size, the targeting shortcut, party markers, and nameplate role icon size.
+- **Targeting shortcut.** The assigned key and a left-click on the frame select the tank’s current enemy, including in combat. Both follow WoW’s setting for triggering actions on press or release. Existing FollowTank bindings carry over.
+- **Assigning a key.** In FollowTank’s options, choose **None**, **Alt**, **Ctrl** or **Shift**, click the key field and press the base key. If you hold a different modifier, the editor asks you to release it and try again. Escape cancels. Before reassigning another action’s shortcut, FollowTank shows its name and asks for confirmation. Right-clicking removes the primary shortcut. A secondary shortcut then takes its place if you have one.
+- **Target border.** Green means you target the tank’s enemy. Red means the tank has an enemy and you target something else or have no target. Gray means there is no enemy to compare or WoW cannot compare the targets.
+- **Threat percentage.** The number is green below 45%, blends to yellow from 45% to 50%, stays yellow below 70%, and turns red at 70%. When WoW protects the value, red indicates that WoW reports high threat or aggro. Otherwise the protected number appears in gray. A gray dash means no percentage is available.
+- **Settings order.** The panel lists language first, followed by frame position and size, the targeting shortcut, party markers, and nameplate role icon size.
 
 ### Français
 
-- **Ciblez l’ennemi du tank avec une touche.** Dans les options de FollowTank, choisissez **Aucune**, **Alt**, **Ctrl** ou **Maj**, puis appuyez sur la touche à attribuer. Si une autre action utilise ce raccourci, son nom s’affiche et vous pouvez confirmer le changement. Un clic droit sur la touche retire le raccourci.
-- **Vérifiez votre cible sur la bordure.** Elle devient verte si vous ciblez l’ennemi du tank et rouge si vous devez changer de cible ou en sélectionner une. Elle devient grise en l’absence d’ennemi ou si WoW ne peut pas comparer les cibles.
-- **Lisez votre menace sur le pourcentage.** Le chiffre est vert sous 45 %, passe progressivement au jaune entre 45 et 50 %, reste jaune jusqu’à 70 % et devient rouge dès 70 %. Une valeur protégée s’affiche en gris. Un tiret indique que WoW ne fournit aucun pourcentage.
-- **Retrouvez les réglages dans leur nouvel ordre.** La langue apparaît en premier, suivie de la position et de la taille de la case, du raccourci de ciblage, des marques de groupe et de la taille des repères de rôle sur les plaques de nom.
+- **Raccourci de ciblage.** La touche attribuée et le clic gauche sur la case sélectionnent l’ennemi du tank, y compris en combat. Tous deux suivent le réglage de WoW qui déclenche les actions à l’appui ou au relâchement. Les raccourcis FollowTank déjà configurés sont conservés.
+- **Attribution d’une touche.** Dans les options de FollowTank, choisissez **Aucune**, **Alt**, **Ctrl** ou **Maj**, cliquez sur le champ de saisie, puis appuyez sur la touche seule. Si vous maintenez une autre touche de modification, l’éditeur vous invite à la relâcher et à réessayer. Échap annule la saisie. Si le raccourci est déjà attribué à une autre action, son nom s’affiche avant confirmation. Un clic droit retire le raccourci principal. Un raccourci secondaire déjà configuré prend alors sa place.
+- **Bordure de ciblage.** Elle est verte quand vous ciblez l’ennemi du tank. Elle est rouge si le tank vise un ennemi et que vous avez une autre cible ou aucune cible. Elle est grise en l’absence d’ennemi ou si WoW ne peut pas comparer les cibles.
+- **Pourcentage de menace.** Le chiffre est vert sous 45 %, passe progressivement au jaune entre 45 et 50 %, reste jaune sous 70 % et devient rouge dès 70 %. Si WoW protège la valeur, le rouge indique que le jeu signale une menace élevée ou l’aggro. En l’absence d’alerte, le chiffre protégé apparaît en gris. Un tiret gris indique qu’aucun pourcentage n’est disponible.
+- **Ordre des réglages.** La langue apparaît en premier, suivie de la position et de la taille de la case, du raccourci de ciblage, des marques de groupe et de la taille des repères de rôle sur les plaques de nom.
 
 ## 1.0.0-beta.02 · 2026-12-02
 
