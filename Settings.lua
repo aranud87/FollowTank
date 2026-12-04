@@ -245,10 +245,19 @@ local function openSavedRoles(gear)
     MenuUtil.CreateContextMenu(gear, buildPage, 1)
 end
 
-local function createOptionsButton(name, frame, level, category)
+local function createOptionsButton(name, frame, level, category, isPreview)
     local gear = CreateFrame("Button", name, frame)
     gear:SetSize(18, 18)
-    gear:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -23, -2)
+    local function placeGear()
+        if isPreview and not IsInGroup() then
+            gear:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -6, -6)
+        else
+            -- The tank shield occupies the rightmost slot in a group.
+            gear:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -23, -2)
+        end
+    end
+    placeGear()
+    if isPreview then gear:SetScript("OnShow", placeGear) end
     gear:SetFrameLevel(level)
     gear:SetNormalTexture([[Interface\WorldMap\GEAR_64GREY]])
     gear:SetHighlightTexture([[Interface\WorldMap\GEAR_64GREY]], "ADD")
@@ -301,7 +310,7 @@ end
 function ns.CreateOptionsButton(frame, targetButton, category, preview)
     createOptionsButton("FollowTankOptionsButton", frame, targetButton:GetFrameLevel() + 1, category)
     if preview then
-        local previewGear = createOptionsButton("FollowTankPreviewOptionsButton", preview, preview:GetFrameLevel() + 1, category)
+        local previewGear = createOptionsButton("FollowTankPreviewOptionsButton", preview, preview:GetFrameLevel() + 1, category, true)
         -- During a drag, the preview can be visible alongside the real card.
         local function updatePreviewGear()
             previewGear:SetShown(not frame:IsVisible())
