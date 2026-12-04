@@ -245,11 +245,11 @@ local function openSavedRoles(gear)
     MenuUtil.CreateContextMenu(gear, buildPage, 1)
 end
 
-function ns.CreateOptionsButton(frame, targetButton, category)
-    local gear = CreateFrame("Button", "FollowTankOptionsButton", frame)
+local function createOptionsButton(name, frame, level, category)
+    local gear = CreateFrame("Button", name, frame)
     gear:SetSize(18, 18)
     gear:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -23, -2)
-    gear:SetFrameLevel(targetButton:GetFrameLevel() + 1)
+    gear:SetFrameLevel(level)
     gear:SetNormalTexture([[Interface\WorldMap\GEAR_64GREY]])
     gear:SetHighlightTexture([[Interface\WorldMap\GEAR_64GREY]], "ADD")
     gear:SetPropagateMouseClicks(false)
@@ -263,6 +263,9 @@ function ns.CreateOptionsButton(frame, targetButton, category)
     end
     gear:SetScript("OnEnter", showTooltip)
     gear:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    gear:SetScript("OnHide", function()
+        if GameTooltip:IsOwned(gear) then GameTooltip:Hide() end
+    end)
     ns.OnLanguageChanged(function()
         if GameTooltip:IsOwned(gear) then showTooltip() end
     end)
@@ -292,4 +295,19 @@ function ns.CreateOptionsButton(frame, targetButton, category)
         end
     end)
     gear:SetScript("OnEvent", openOptions)
+    return gear
+end
+
+function ns.CreateOptionsButton(frame, targetButton, category, preview)
+    createOptionsButton("FollowTankOptionsButton", frame, targetButton:GetFrameLevel() + 1, category)
+    if preview then
+        local previewGear = createOptionsButton("FollowTankPreviewOptionsButton", preview, preview:GetFrameLevel() + 1, category)
+        -- During a drag, the preview can be visible alongside the real card.
+        local function updatePreviewGear()
+            previewGear:SetShown(not frame:IsVisible())
+        end
+        frame:HookScript("OnShow", updatePreviewGear)
+        frame:HookScript("OnHide", updatePreviewGear)
+        updatePreviewGear()
+    end
 end

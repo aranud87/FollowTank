@@ -68,7 +68,7 @@ Enable **friendly nameplates** in WoW to see a shield with a health ring over th
 
 Open **Esc → Options → AddOns → FollowTank**. The language selector comes first and offers 12 regional options. It uses your game language by default. Below it are frame position and size, the targeting shortcut, party markers, and nameplate role icon size.
 
-Type **`/ft`** to show the editing handles, even while solo. Drag the top bar to move the frame or the bottom-right corner to resize it. Click **Lock** when you're done. The position and size are saved for your account. The default size is 192 × 60 UI units and the minimum is 160 × 54. Use **`/ft reset`** to restore the default position and size.
+Type **`/ft`** to show the editing handles. If you’re solo or the target frame is collapsed, left-click the gear in the preview to open FollowTank’s settings. Drag the top bar to move the frame or the bottom-right corner to resize it. Click **Lock** when you're done. The position and size are saved for your account. The default size is 192 × 60 UI units and the minimum is 160 × 54. Use **`/ft reset`** to restore the default position and size.
 
 ## Beta testing
 
@@ -144,7 +144,7 @@ Activez les **plaques de noms alliées** dans WoW pour voir le bouclier du tank 
 
 Ouvrez **Échap → Options → AddOns → FollowTank**. Le premier réglage permet de choisir parmi 12 variantes régionales et utilise la langue du jeu par défaut. Vous trouverez ensuite la position et la taille de la case, le raccourci de ciblage, les marques de groupe et la taille des repères de rôle sur les plaques de nom.
 
-Tapez **`/ft`** pour afficher les poignées, même en solo. Déplacez la case par la barre du haut et ajustez sa taille par le coin inférieur droit. Cliquez sur **Verrouiller** pour terminer. La position et la taille sont mémorisées pour le compte. La case mesure 192 × 60 unités par défaut et peut descendre à 160 × 54. **`/ft réinitialiser`** restaure le placement initial.
+Tapez **`/ft`** pour afficher les poignées. En solo ou lorsque la case de ciblage est repliée, un clic gauche sur l’engrenage de l’aperçu ouvre les options de FollowTank. Déplacez la case par la barre du haut et ajustez sa taille par le coin inférieur droit. Cliquez sur **Verrouiller** pour terminer. La position et la taille sont mémorisées pour le compte. La case mesure 192 × 60 unités par défaut et peut descendre à 160 × 54. **`/ft réinitialiser`** restaure le placement initial.
 
 ### Vérification de la bêta
 

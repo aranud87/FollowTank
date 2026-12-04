@@ -212,5 +212,5 @@ function ns.CreateEditor(layout, applyLayout, card)
         refreshEditor(event == "PLAYER_REGEN_DISABLED")
     end)
     refreshEditor()
-    return setLocked, reset
+    return setLocked, reset, preview
 end

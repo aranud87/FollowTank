@@ -290,9 +290,9 @@ local function initializeCard()
         display.title:SetText(T("TITLE"))
         if frame:IsVisible() then refreshDisplay() end
     end)
-    local setLocked, resetLayout = ns.CreateEditor(layout, applyLayout, frame)
+    local setLocked, resetLayout, preview = ns.CreateEditor(layout, applyLayout, frame)
     local category = ns.RegisterOptions(layout, setLocked, resetLayout)
-    ns.CreateOptionsButton(frame, header.button, category)
+    ns.CreateOptionsButton(frame, header.button, category, preview)
     local shield = ns.CreateGroupVisibility(frame, header.button)
     ns.CreateGroupMarks(frame)
     -- OnShow on the card itself runs before its secure roster children.
