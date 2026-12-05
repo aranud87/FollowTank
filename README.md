@@ -1,6 +1,6 @@
 # FollowTank
 
-**1.0.0-beta.03** · World of Warcraft: Forever 1.60.1 · Interface 16001 · [Changelog / Notes de version](CHANGELOG.md)
+**1.0.0** · World of Warcraft: Forever 1.60.1 · Interface 16001 · [Changelog / Notes de version](CHANGELOG.md)
 
 When your tank switches targets, click the **Tank's target** frame or press your FollowTank key to select the same enemy. The frame shows the tank's name, the enemy's name and health, and your threat against that enemy when the game provides those details. It appears when you join a party or raid, outdoors or in an instance, and hides when you leave. FollowTank works as a standalone addon.
 
@@ -70,7 +70,7 @@ Open **Esc → Options → AddOns → FollowTank**. The language selector comes 
 
 Type **`/ft`** to show the editing handles. If you’re solo or the target frame is collapsed, left-click the gear in the preview to open FollowTank’s settings. Drag the top bar to move the frame or the bottom-right corner to resize it. Click **Lock** when you're done. The position and size are saved for your account. The default size is 192 × 60 UI units and the minimum is 160 × 54. Use **`/ft reset`** to restore the default position and size.
 
-## Beta testing
+## Test coverage
 
 Local simulations with the interface code from Forever build 1.60.1.71139 cover all eight symbols for each role, upgrading from beta.01, election with a player who has both markers off, and conversion to a raid after a marker has been moved. Physical clicks, addon message delivery between players, reading an ally’s mark outside combat, and the display of restricted PvP data still need in-game checks. If the frame shows **Checking tank…**, clicking selects the enemy of the tank the game identifies at that moment.
 
@@ -146,7 +146,7 @@ Ouvrez **Échap → Options → AddOns → FollowTank**. Le premier réglage per
 
 Tapez **`/ft`** pour afficher les poignées. En solo ou lorsque la case de ciblage est repliée, un clic gauche sur l’engrenage de l’aperçu ouvre les options de FollowTank. Déplacez la case par la barre du haut et ajustez sa taille par le coin inférieur droit. Cliquez sur **Verrouiller** pour terminer. La position et la taille sont mémorisées pour le compte. La case mesure 192 × 60 unités par défaut et peut descendre à 160 × 54. **`/ft réinitialiser`** restaure le placement initial.
 
-### Vérification de la bêta
+### Vérifications
 
 Les simulations locales avec l’interface du client Forever 1.60.1.71139 couvrent les huit symboles pour chaque rôle, la reprise des réglages de la beta.01, la désignation en présence d’un joueur ayant désactivé les deux marques, et la conversion en raid après le déplacement d’une marque. Les clics physiques, la réception des messages entre joueurs, la lecture de la marque d’un allié hors combat et le rendu des données protégées en JcJ restent à confirmer en jeu. Si la case indique **Vérification du tank…**, le clic cible l’ennemi du tank retenu par le jeu à cet instant.
 

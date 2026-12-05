@@ -1,5 +1,15 @@
 # FollowTank changelog
 
+## 1.0.0 · 2026-12-05
+
+### English
+
+First stable release. It uses the same addon code as **1.0.0-beta.03**, including the targeting shortcut, target border, threat colors and settings gear in the `/ft` preview.
+
+### Français
+
+Première version stable. Elle reprend le code de la **1.0.0-beta.03**, avec le raccourci de ciblage, la bordure de cible, les couleurs de menace et l’engrenage des options dans l’aperçu `/ft`.
+
 ## 1.0.0-beta.03 · 2026-12-04
 
 ### English
