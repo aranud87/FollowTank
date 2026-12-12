@@ -190,9 +190,14 @@ events:SetScript("OnEvent", function(_, event, unit, state)
         if canaccessvalue(unit) and unit then plateUnits[unit] = nil end
         clearMarker(markersByUnit[unit])
     elseif event == "UNIT_FACTION" then
-        if canaccessvalue(unit) and unit and unit:match("^nameplate%d+$") then
+        if not canaccessvalue(unit) or type(unit) ~= "string" then return end
+        if unit:match("^nameplate%d+$") then
             if C_NamePlate.GetNamePlateForUnit(unit) then plateUnits[unit] = true end
             refreshUnit(unit)
+        elseif IsInGroup() and (unit == "player" or unit:match("^party[1-4]$") or unit:match("^raid%d+$")) then
+            -- The same player can be reported by roster slot, without a
+            -- separate event for their plate. The player's faction affects all.
+            refreshNextFrame()
         end
     elseif event == "UNIT_NAME_UPDATE" then
         -- A member can lose its readable name as well as acquire it. Retire
@@ -207,11 +212,16 @@ events:SetScript("OnEvent", function(_, event, unit, state)
         -- afterwards: retire the markers now. Skip combat and chat so that
         -- every pull does not blink them.
         local restriction = unit
-        if state == Enum.AddOnRestrictionState.Activating
-            and restriction ~= Enum.AddOnRestrictionType.Combat
+        if restriction ~= Enum.AddOnRestrictionType.Combat
             and restriction ~= Enum.AddOnRestrictionType.Chat then
-            for _, marker in pairs(markersByPlate) do
-                clearMarker(marker)
+            if state == Enum.AddOnRestrictionState.Activating then
+                for _, marker in pairs(markersByPlate) do
+                    clearMarker(marker)
+                end
+            elseif state == Enum.AddOnRestrictionState.Inactive then
+                -- A reload can miss ADDED for a plate that was forbidden
+                -- during the initial scan and has no GetUnit method.
+                plateUnitsSeeded = false
             end
         end
         -- Plate restrictions can change after the event returns.

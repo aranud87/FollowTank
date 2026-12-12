@@ -1,6 +1,6 @@
 # FollowTank
 
-**1.0.0** · World of Warcraft: Forever 1.60.1 · Interface 16001 · [Changelog / Notes de version](CHANGELOG.md)
+**1.0.1** · World of Warcraft: Forever 1.60.1 · Interface 16001 · [Changelog / Notes de version](CHANGELOG.md)
 
 When your tank switches targets, click the **Tank's target** frame or press your FollowTank key to select the same enemy. The frame shows the tank's name, the enemy's name and health, and your threat against that enemy when the game provides those details. It appears when you join a party or raid, outdoors or in an instance, and hides when you leave. FollowTank works as a standalone addon.
 
@@ -72,7 +72,7 @@ Type **`/ft`** to show the editing handles. If you’re solo or the target frame
 
 ## Test coverage
 
-Local simulations with the interface code from Forever build 1.60.1.71139 cover all eight symbols for each role, upgrading from beta.01, election with a player who has both markers off, and conversion to a raid after a marker has been moved. Physical clicks, addon message delivery between players, reading an ally’s mark outside combat, and the display of restricted PvP data still need in-game checks. If the frame shows **Checking tank…**, clicking selects the enemy of the tank the game identifies at that moment.
+Local simulations with the interface code from Forever build 1.60.1.71346 cover roster changes just before a click, binding conflicts, all eight symbols for each role, upgrading from beta.01, marker coordination and raid conversion. Physical clicks, addon message delivery between players, reading an ally’s mark outside combat, and the display of restricted PvP data still need in-game checks. If the frame shows **Checking tank…**, clicking rechecks the roster. You keep your target if no eligible tank has an enemy.
 
 ## License
 
@@ -148,7 +148,7 @@ Tapez **`/ft`** pour afficher les poignées. En solo ou lorsque la case de cibla
 
 ### Vérifications
 
-Les simulations locales avec l’interface du client Forever 1.60.1.71139 couvrent les huit symboles pour chaque rôle, la reprise des réglages de la beta.01, la désignation en présence d’un joueur ayant désactivé les deux marques, et la conversion en raid après le déplacement d’une marque. Les clics physiques, la réception des messages entre joueurs, la lecture de la marque d’un allié hors combat et le rendu des données protégées en JcJ restent à confirmer en jeu. Si la case indique **Vérification du tank…**, le clic cible l’ennemi du tank retenu par le jeu à cet instant.
+Les simulations locales avec le code de l’interface de Forever 1.60.1.71346 couvrent les changements de groupe juste avant le clic, les conflits de raccourcis, les huit symboles pour chaque rôle, la reprise des réglages de la beta.01, la coordination du marquage et la conversion en raid. Les clics physiques, la réception des messages entre joueurs, la lecture de la marque d’un allié hors combat et le rendu des données protégées en JcJ restent à confirmer en jeu. Si la case indique **Vérification du tank…**, le clic revérifie le groupe. Vous gardez votre cible si aucun tank admissible ne vise un ennemi.
 
 ### Licence
 

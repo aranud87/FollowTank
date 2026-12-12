@@ -15,7 +15,7 @@ local selectTank = [[
         return
     end
     local excluded = newtable()
-    for scope = 1, 2 do
+    for scope = 1, group == "raid" and 2 or 1 do
         local kind = scope == 1 and "excluded" or "raidExcluded"
         for segment = 1, self:GetAttribute(kind .. "Count") or 0 do
             local roster = self:GetFrameRef(kind .. segment)
@@ -65,23 +65,36 @@ local selectTank = [[
     end
 ]]
 
--- The native header listens for roster/name updates. A role-only notification
--- can arrive between those. Ask the native header to re-evaluate on real mouse
--- entry and immediately before its one secure target action.
+-- Roles, names and slot occupants can change before their notifications.
+-- Refresh the native filters on mouse entry and before the secure action.
+-- Otherwise an old partyN/raidN token could target a replacement's enemy.
 local refreshRoles = [[
-    if not PlayerInGroup() then
-        if self:GetAttribute("unit") then
-            self:SetAttribute("unit", nil)
-            self:SetAttribute("macrotext", nil)
-        end
+    local group = PlayerInGroup()
+    if not group then
+        self:RunAttribute("selectTank")
         return
     end
     local candidates = self:GetFrameRef("candidates")
-    local partyFallback = self:GetAttribute("allowPartyTankFallback") and PlayerInGroup() == "party"
+    local partyFallback = self:GetAttribute("allowPartyTankFallback") and group == "party"
+    candidates:SetAttribute("roleRefresh", (candidates:GetAttribute("roleRefresh") or 0) + 1)
+    local first = candidates:GetFrameRef("child1")
+    local found = first and first:GetAttribute("unit")
+    -- The primary and alternate lists contain manual tanks only. Once one
+    -- matches, skip lower-priority segments even with a long saved history.
+    local scopes = group == "raid" and (found and 2 or 3) or 1
+    for scope = 1, scopes do
+        local kind = scope == 1 and "excluded" or (scope == 2 and "raidExcluded" or "raidAlternates")
+        for segment = 1, self:GetAttribute(kind .. "Count") or 0 do
+            local roster = self:GetFrameRef(kind .. segment)
+            roster:SetAttribute("roleRefresh", (roster:GetAttribute("roleRefresh") or 0) + 1)
+            if kind == "raidAlternates" then
+                local alternate = roster:GetFrameRef("child1")
+                if alternate and alternate:GetAttribute("unit") then break end
+            end
+        end
+    end
     if partyFallback then
-        candidates:SetAttribute("roleRefresh", (candidates:GetAttribute("roleRefresh") or 0) + 1)
-        local child = candidates:GetFrameRef("child1")
-        if child and child:GetAttribute("unit") then
+        if found then
             self:SetAttribute("allowPartyTankFallback", nil)
             self:RunAttribute("selectTank")
             return
@@ -91,13 +104,13 @@ local refreshRoles = [[
         local partial = self:GetFrameRef("partialTankNames")
         partial:SetAttribute("roleRefresh", (partial:GetAttribute("roleRefresh") or 0) + 1)
         candidates = self:GetFrameRef("partyTanks")
+        candidates:SetAttribute("roleRefresh", (candidates:GetAttribute("roleRefresh") or 0) + 1)
     end
     if candidates:GetAttribute("roleFilter") then
         local sequence = (self:GetAttribute("roleRefreshSequence") or 0) + 1
-        candidates:SetAttribute("roleRefresh", (candidates:GetAttribute("roleRefresh") or 0) + 1)
         self:SetAttribute("roleRefreshSequence", sequence)
     end
-    if partyFallback then self:RunAttribute("selectTank") end
+    self:RunAttribute("selectTank")
 ]]
 
 local function createRoster(parent, button, raidOnly)
@@ -167,7 +180,8 @@ end
 
 function ns.GetExcludedTankSlots(header)
     local result = {}
-    for _, kind in ipairs({ "excluded", "raidExcluded" }) do
+    for scope = 1, IsInRaid() and 2 or 1 do
+        local kind = scope == 1 and "excluded" or "raidExcluded"
         for i = 1, header.button:GetAttribute(kind .. "Count") or 0 do
             local roster = header.filters[kind][i]
             for slot = 1, 40 do

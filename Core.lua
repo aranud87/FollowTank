@@ -107,11 +107,17 @@ local function enemyName(unit)
     return name
 end
 
-local function refresh(display, tank, checking)
+local function refresh(display, tank, checking, automatic)
+    local key = tank and ns.GetMemberKey(tank)
+    if key and not ns.MatchesTankChoice(key, automatic) then
+        -- Never advertise the enemy of a replacement who fails our filters.
+        -- The secure button rechecks the current occupants before acting.
+        tank, checking = nil, true
+    end
     display.tankUnit = tank
     local enemy, message
     if tank then
-        display.tank:SetText(ns.GetMemberKey(tank) or UnitName(tank))
+        display.tank:SetText(key or UnitName(tank))
         local unit = tank == "player" and "target" or tank .. "target"
         if not UnitExists(unit) then
             message = UnitIsConnected(tank) and T("NO_TARGET") or T("TANK_OFFLINE")
@@ -172,20 +178,20 @@ local function initializeCard()
     local awaitingRoleSequence
     local function refreshDisplay()
         if not frame:IsVisible() or not IsInGroup() then return end
-        if ns.IsAutomaticTankSelection(header) then
+        local automatic = ns.IsAutomaticTankSelection(header)
+        if automatic then
             -- A notification can precede the role data or never arrive. Read
             -- the same roster order as the secure button on every group tick.
             local tank, checking = ns.GetNativeTankForDisplay(ns.GetExcludedTankSlots(header))
-            if not checking then return refresh(display, tank) end
+            if not checking then return refresh(display, tank, false, true) end
             if awaitingRoleSequence == (header.button:GetAttribute("roleRefreshSequence") or 0) then
                 return refresh(display, nil, true)
             end
         end
         -- Manual selection, or the last secure result when roles are restricted.
         local tank = ns.GetTankUnit(header)
-        local waitingForGroup = not tank and InCombatLockdown() and not ns.GetPinnedTank()
-            and not ns.IsAutomaticTankSelection(header)
-        refresh(display, tank, waitingForGroup)
+        local waitingForGroup = not tank and InCombatLockdown() and not ns.GetPinnedTank() and not automatic
+        refresh(display, tank, waitingForGroup, automatic)
     end
     local function invalidate()
         remaining = 0

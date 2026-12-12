@@ -1,5 +1,25 @@
 # FollowTank changelog
 
+## 1.0.1 · 2026-12-12
+
+### English
+
+- **Targeting.** When party or raid members change places, clicking the frame or pressing your shortcut rechecks who the tank is. The frame may briefly show **Checking tank…** while the roster updates.
+- **Saved roles.** If your chosen tank is absent from a new party, FollowTank can follow the tank assigned by WoW again. It also recovers valid role choices after a gap in a saved list.
+- **Party markers.** Fixed a case where two players could see the marking buttons at once after a reconnect involving identical first names. A new party can offer marks after leaving a raid. A click blocked by combat leaves the mark available.
+- **Key bindings.** If WoW refuses to clear your current FollowTank shortcut, the other action keeps its keys.
+- **Nameplate icons.** Role icons refresh when an ally turns hostile or a previously hidden nameplate becomes accessible again.
+- **Frame resizing.** Dragging the bottom-right corner to the edge of the screen now keeps the top-left corner in place.
+
+### Français
+
+- **Ciblage.** Quand des joueurs changent de place en groupe ou en raid, FollowTank revérifie qui est le tank au clic ou à l’utilisation du raccourci. La case peut brièvement afficher **Vérification du tank…** pendant la mise à jour du groupe.
+- **Rôles mémorisés.** Si le tank choisi est absent d’un nouveau groupe, FollowTank reprend le suivi du tank désigné par WoW. Une entrée manquante dans la liste des rôles n’efface plus les choix suivants.
+- **Marques de groupe.** Quand deux membres avaient le même prénom, une reconnexion pouvait faire apparaître les boutons chez deux joueurs à la fois. Ce cas est corrigé. Un nouveau groupe peut aussi proposer les marques après la sortie d’un raid. Un clic bloqué par le combat laisse la marque disponible.
+- **Raccourcis.** Si WoW refuse de libérer votre touche FollowTank, l’autre action conserve ses raccourcis.
+- **Plaques de nom.** Les repères de rôle s’actualisent lorsqu’un allié devient hostile ou qu’une plaque masquée redevient accessible.
+- **Redimensionnement.** Quand vous tirez le coin inférieur droit jusqu’au bord de l’écran, le coin supérieur gauche de la case reste en place.
+
 ## 1.0.0 · 2026-12-05
 
 ### English

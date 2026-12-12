@@ -99,7 +99,7 @@ function ns.CreateEditor(layout, applyLayout, card)
         local dx, dy = x - drag.x, y - drag.y
         if drag.resize then
             rect.width, rect.height = layout.width + dx, layout.height - dy
-            ns.ClampLayout(rect)
+            ns.ClampLayout(rect, layout)
             -- Preserve the upper-left corner while expanding down and right.
             rect.x = layout.x + (rect.width - layout.width) / 2
             rect.y = layout.y - (rect.height - layout.height) / 2

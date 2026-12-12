@@ -192,13 +192,9 @@ function ns.CreateGroupMarks(card)
             local index = ns.GetGroupMarkIndex(role)
             if not inParty() or index ~= self.index then return end
             local unit, key, conflict = candidate(role, index)
-            if conflict == "symbol" then
-                self.attempted = true
-                return
-            end
-            if key ~= self.pressed or key ~= self.offered then return end
-            if conflict == "member" then
-                self.skipped = key
+            if conflict ~= "symbol" and (key ~= self.pressed or key ~= self.offered) then return end
+            if conflict then
+                self.skipped = { key = key, kind = conflict }
                 return
             end
             if not unit then return end
@@ -214,10 +210,12 @@ function ns.CreateGroupMarks(card)
             self:SetAttribute("unit", nil)
             self:SetAttribute("marker", nil)
             self.pressed = nil
-            if self.attempted then
+            -- The native dispatcher skips the action if combat began after
+            -- PreClick. A symbol already in use was a terminal decision.
+            if self.attempted and not InCombatLockdown() then
                 ns.FinishGroupMarks(role)
             elseif self.skipped then
-                recordConflict(role, self.skipped, "member")
+                recordConflict(role, self.skipped.key, self.skipped.kind)
             end
             self.attempted, self.skipped = nil, nil
             refresh()

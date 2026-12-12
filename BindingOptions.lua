@@ -25,8 +25,22 @@ local function modifierLabel(modifier)
 end
 
 local function restoreOrder(command, keys, context)
-    for _, key in ipairs(keys) do SetBinding(key, nil, context) end
-    for _, key in ipairs(keys) do SetBinding(key, command, context) end
+    -- Never clear keys that are already in place. A second rejected write
+    -- during rollback could otherwise drop an unrelated shortcut.
+    local current = { GetBindingKey(command, nil, context) }
+    local first = 1
+    while keys[first] and keys[first] == current[first] do first = first + 1 end
+    local reorder = true
+    for i = first, #keys do
+        local key = keys[i]
+        if GetBindingAction(key, false, context) ~= command then
+            if not SetBinding(key, command, context) then reorder = false end
+        elseif reorder then
+            -- After any refusal, only recover missing keys. Leave all
+            -- surviving bindings alone even if their order has changed.
+            reorder = SetBinding(key, nil, context) and SetBinding(key, command, context)
+        end
+    end
 end
 
 -- The panel edits the primary shortcut. Keep other WoW bindings in their original order.
@@ -35,19 +49,25 @@ local function replaceKey(key, context, previousAction)
     local primary = keys[1]
     if not key then return primary and SetBinding(primary, nil, context) end
     local displacedKeys
-    if previousAction ~= "" and previousAction ~= action then
+    if previousAction ~= "" and previousAction ~= action and primary then
+        -- Reject a locked primary before taking anything from another
+        -- action. Its remaining keys must not need a rewrite in this case.
         displacedKeys = { GetBindingKey(previousAction, nil, context) }
+        if not SetBinding(primary, nil, context) then return false end
     end
-    if previousAction ~= action and not SetBinding(key, action, context) then return false end
+    if previousAction ~= action and not SetBinding(key, action, context) then
+        if displacedKeys then restoreOrder(action, keys, context) end
+        return false
+    end
     if not primary then return true end
 
     local function restore()
-        SetBinding(key, nil, context)
+        if previousAction ~= action then SetBinding(key, nil, context) end
         restoreOrder(action, keys, context)
         if displacedKeys then restoreOrder(previousAction, displacedKeys, context) end
         return false
     end
-    if not SetBinding(primary, nil, context) then return restore() end
+    if not displacedKeys and not SetBinding(primary, nil, context) then return restore() end
     for i = 2, #keys do
         local other = keys[i]
         if other ~= key and (not SetBinding(other, nil, context) or not SetBinding(other, action, context)) then

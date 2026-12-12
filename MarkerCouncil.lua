@@ -32,7 +32,9 @@ local function groupChannel()
     local instance = IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
     if instance and IsInGroup(LE_PARTY_CATEGORY_HOME) then return end
     local size = GetNumGroupMembers()
-    if size >= 2 and size <= 5 then return instance and "INSTANCE_CHAT" or "PARTY" end
+    if canaccessvalue(size) and type(size) == "number" and size >= 2 and size <= 5 then
+        return instance and "INSTANCE_CHAT" or "PARTY", size
+    end
 end
 
 local function pending(role)
@@ -40,9 +42,10 @@ local function pending(role)
 end
 
 local function available()
-    -- An open offer stays usable while a roster change restarts the round:
-    -- the echo only gates claiming, and a broken channel still fails the round.
+    -- Keep an open offer across a roster change. On a failed channel the
+    -- buttons must not flash on each retry before a valid echo arrives.
     return open and round and not round.failed and session and not session.raid
+        and (not round.retry or round.echo)
         and session.owner == me and session.done ~= 3 and (pending("TANK") or pending("HEALER"))
         and groupChannel() == channel and not restricted()
 end
@@ -208,6 +211,7 @@ local function receive(receivedPrefix, payload, distribution, sender)
     if type(payload) ~= "string" or type(sender) ~= "string" or #payload > 255 then return end
     local kind, serial, rank, done, guid, owner = payload:match("^([QHPCOD])|(%d+)|([0-3])|([0-3])|([%w%-]*)|([^|]*)$")
     if not kind or (owner ~= "" and not members[owner]) then return end
+    local rawSender = sender
     sender = aliases[sender]
     if kind == "Q" then
         -- A query has no vote or decision. Beta.01 ignores this extra verb.
@@ -224,10 +228,15 @@ local function receive(receivedPrefix, payload, distribution, sender)
         return
     end
     if sender == false then
-        -- A passive presence with no new decision cannot compete with us.
-        -- Do not credit its echo or clear a known candidate's rank by guesswork.
-        local redundant = (kind == "H" or kind == "P") and rank == "0"
-            and (owner == "" or owner == session.owner) and merged(session.done, tonumber(done)) == session.done
+        -- A peer repeating the known owner cannot compete, even if its rank
+        -- changed. Never excuse a possible echo of our own ownership, or
+        -- credit a vote, withdrawal or decision to an ambiguous sender.
+        local first = NameUtil.SplitPlayerNameIntoParts(me)
+        local maybeOwn = session.owner == me and first
+            and (rawSender == first or rawSender:sub(1, #first + 1) == first .. "-")
+        local redundant = (kind == "H" or kind == "P")
+            and ((rank == "0" and owner == "") or (owner == session.owner and not maybeOwn))
+            and merged(session.done, tonumber(done)) == session.done
         if guid == r.guid and not redundant then fail() end
         return
     end
@@ -359,13 +368,17 @@ function refresh(retry)
             stopRound(true)
             return
         end
-        -- This raid is the formation, even right after a reload.
+        -- Remember which formation was closed, including when login was
+        -- already in a raid. A new party can follow it with no solo frame.
+        local category = IsInGroup(LE_PARTY_CATEGORY_HOME) and LE_PARTY_CATEGORY_HOME or LE_PARTY_CATEGORY_INSTANCE
+        if session.category and session.category ~= category then saveNew() end
+        session.category, session.guid = category, groupIDs[category] or session.guid
         session.raid, session.done = true, 3
         initialRoster = false
         stopRound()
         return
     end
-    local distribution = groupChannel()
+    local distribution, size = groupChannel()
     if not registered or not distribution or restricted() then
         -- Lost or blocked channel (lockdown, dual membership): suspend only.
         stopRound(true)
@@ -384,7 +397,7 @@ function refresh(retry)
             if canaccessvalue(role) and bits[role] and ns.GetGroupMarkIndex(role) then hasRole = true end
         end
     end
-    if not player or #names ~= GetNumGroupMembers() then stopRound(true); return end
+    if not player or #names ~= size then stopRound(true); return end
     table.sort(names)
     local category = distribution == "PARTY" and LE_PARTY_CATEGORY_HOME or LE_PARTY_CATEGORY_INSTANCE
     if session.category and session.category ~= category then
@@ -435,8 +448,11 @@ function refresh(retry)
     if key == signature and not (retry and round and round.failed) then return end
     if key ~= signature then retryDelay = 0 end
     signature, members, me, channel = key, roster, player, distribution
-    session.serial = (session.serial or 0) + 1
-    round = { serial = session.serial, rank = rank, peers = {}, versions = {}, revision = 0, guid = guid }
+    -- Large saved numbers can stringify as exponents, which M1 rejects.
+    -- H already handles a restarted counter without losing role decisions.
+    session.serial = session.serial >= 2147483647 and 1 or session.serial + 1
+    round = { serial = session.serial, rank = rank, peers = {}, versions = {}, revision = 0, guid = guid,
+        retry = round and round.failed }
     local r = round
     if session.raid then
         -- After a raid, never compete, but state on every round that this
@@ -456,7 +472,14 @@ function refresh(retry)
     if listening(r) then
         if not session.owner and not session.passiveDiscovery then session.passiveDiscovery = "pending" end
         r.probing = true
-        send("Q")
+        if send("Q") then
+            -- One lost probe echo used to leave peers waiting forever for
+            -- our old rank. Retry once, keeping the observer able to listen
+            -- even on channels that only ever deliver ambiguous names.
+            C_Timer.After(5, function()
+                if r == round and not r.uniqueSender and not session.owner and session.done ~= 3 then send("Q") end
+            end)
+        end
         notify()
         return
     end
@@ -500,6 +523,9 @@ events:SetScript("OnEvent", function(_, event, ...)
             or (session.owner ~= nil and type(session.owner) ~= "string")
             or (session.raid ~= nil and type(session.raid) ~= "boolean")
             or (session.guid ~= nil and type(session.guid) ~= "string") then saveNew() end
+        if session.passiveDiscovery ~= "pending" and session.passiveDiscovery ~= "memberLeft" then
+            session.passiveDiscovery = nil
+        end
         local skips = session.markSkips
         if skips ~= nil and (type(skips) ~= "table" or type(skips.members) ~= "table"
             or type(skips.roles) ~= "table") then
@@ -514,7 +540,7 @@ events:SetScript("OnEvent", function(_, event, ...)
         and category and guid then
         local previous = groupIDs[category] or departed[category] or (session and session.category == category and session.guid)
         if loggedIn and previous and previous ~= guid and session and session.category == category
-            and not IsInRaid() and not (session.raid and not departed[category]) then
+            and (departed[category] or (not IsInRaid() and not session.raid)) then
             stopRound()
             saveNew()
         end

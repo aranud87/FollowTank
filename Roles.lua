@@ -67,18 +67,19 @@ local function resolvePartyTank()
         if name ~= pin and name ~= requested then seen[name] = nil end
     end
     if (not pin or seen[pin] == true) and (not requested or seen[requested] == true) then return pin end
-    local raid, readable = IsInRaid(), 0
+    local raid, readable, members = IsInRaid(), 0, {}
     local count = GetNumGroupMembers()
     if not canaccessvalue(count) or type(count) ~= "number" then return pin end
     for i = 1, (raid and count or #partyUnits) do
         local name = ns.GetMemberKey(raid and ("raid" .. i) or partyUnits[i])
-        if name then
+        if name and not members[name] then
+            members[name] = true
             readable = readable + 1
             -- A choice queued during combat can leave before it is applied.
             if name == pin or name == requested then seen[name] = true end
         end
     end
-    -- Only a complete party roster can establish that a never-seen pin is
+    -- Only a complete, distinct roster can establish that a never-seen pin is
     -- absent. Once identified in this formation, it reserves its role again.
     if raid or count < 2 or readable ~= count or seen[pin] == true then return pin end
 end
@@ -113,7 +114,8 @@ end
 
 function ns.RegisterPartyTankEvents()
     local frame = CreateFrame("Frame")
-    local queued = false
+    local queued, departed = false, {}
+    local categories = { home = LE_PARTY_CATEGORY_HOME, instance = LE_PARTY_CATEGORY_INSTANCE }
     for _, event in ipairs({ "GROUP_FORMED", "GROUP_JOINED", "GROUP_LEFT", "GROUP_ROSTER_UPDATE",
         "UNIT_NAME_UPDATE", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "ADDON_RESTRICTION_STATE_CHANGED" }) do
         frame:RegisterEvent(event)
@@ -130,15 +132,19 @@ function ns.RegisterPartyTankEvents()
             local previous = type(party) == "table" and party.guid
             local id = canaccessvalue(guid) and type(guid) == "string" and guid ~= "" and guid
             if event == "GROUP_LEFT" then
-                if id and (not previous or id == previous) then
+                if (id and (not previous or id == previous)) or (not id and not IsInGroup(category)) then
                     parties[key] = nil
-                elseif not id and not IsInGroup(category) then
-                    parties[key] = nil
+                    -- The previous roster may still be readable after GROUP_LEFT
+                    -- and recreate a record before the next group is identified.
+                    departed[key] = true
                 end
             elseif id then
-                if previous and previous ~= id then parties[key] = nil end
-                -- A late first GUID identifies the party already observed.
-                -- GROUP_LEFT or a different known GUID starts fresh.
+                -- Preserve a late first GUID for a party already observed, but
+                -- never inherit anonymous history from a previous solo login.
+                if departed[key] or (previous and previous ~= id) or (not previous and groupMode == "solo") then
+                    parties[key] = nil
+                end
+                departed[key] = nil
                 tankParty(key).guid = id
             end
         elseif event == "UNIT_NAME_UPDATE" and (not canaccessvalue(category) or type(category) ~= "string"
@@ -149,6 +155,15 @@ function ns.RegisterPartyTankEvents()
         queued = true
         C_Timer.After(0, function()
             queued = false
+            -- A new roster may precede GROUP_JOINED. An empty interval ends
+            -- anonymous history, while a known GUID can survive a reload.
+            local parties = tankParties()
+            for key, id in pairs(categories) do
+                if not IsInGroup(id) then
+                    if type(parties[key]) == "table" and not parties[key].guid then parties[key] = nil end
+                    departed[key] = nil
+                end
+            end
             refreshPartyTank()
         end)
     end)
@@ -211,6 +226,27 @@ function ns.GetRoleChoice(key)
     return choiceFor(FollowTankCharacterDB.roles, key, IsInRaid())
 end
 
+-- A party/raid slot may already refer to someone else before the secure
+-- header receives its roster update. Use applied choices, not queued edits.
+function ns.MatchesTankChoice(key, automatic)
+    local tanks, raid = applied.tanks, IsInRaid()
+    if key == tanks[1] then return true end
+    if automatic then
+        if choiceFor(applied, key, raid) ~= "AUTO" then return false end
+        -- The saved tank may already have joined a party using a fallback.
+        return not tanks[1] or raid or not groupMemberKeys()[tanks[1]]
+    end
+    if not raid or not tanks[2] then return false end
+    -- Check priority only for a potential raid alternate. A slot swap
+    -- between two eligible tanks must not advertise the lower priority.
+    local present = groupMemberKeys()
+    for _, name in ipairs(tanks) do
+        if name == key then return true end
+        if present[name] then return false end
+    end
+    return false
+end
+
 local function rosterSlotForPlate(unit, raid)
     if raid then
         local index = UnitInRaid(unit)
@@ -248,9 +284,13 @@ function ns.GetDisplayRole(unit)
     for _, slot in ipairs(partyUnits) do
         if UnitIsPlayer(slot) then
             local slotRole = UnitGroupRolesAssigned(slot)
-            if canaccessvalue(slotRole) and slotRole == native then
+            local readable = canaccessvalue(slotRole)
+            if not readable or slotRole == native then
                 local slotKey = fullName(slot)
                 if choiceFor(applied, slotKey, false) == "AUTO" then
+                    -- Like the target preview, do not promote a later slot
+                    -- over an earlier member whose role is still unknown.
+                    if not readable then return end
                     if slot == unit or (key and key == slotKey) then return native end
                     return
                 end
@@ -284,7 +324,10 @@ end
 -- actual click independently. Never guess across an unreadable roster slot.
 function ns.GetNativeTankForDisplay(excluded)
     local raid = IsInRaid()
-    local count = raid and GetNumGroupMembers() or (GetNumSubgroupMembers() + 1)
+    local count
+    if raid then count = GetNumGroupMembers() else count = GetNumSubgroupMembers() end
+    if not canaccessvalue(count) or type(count) ~= "number" then return nil, true end
+    if not raid then count = count + 1 end
     for i = 1, count do
         local unit = raid and ("raid" .. i) or partyUnits[i]
         if not excluded[unit] then
@@ -341,21 +384,27 @@ function ns.InitializeRoles()
     local seen = {}
     if type(saved) == "table" then
         local tanks, healers = saved.tanks, saved.healers
-        if tanks == nil then
-            tanks = { saved.tank }
-            healers = type(healers) == "table" and migrateHealers(healers) or {}
-        end
         local function loadList(names, output)
             if type(names) ~= "table" then return end
-            for _, key in ipairs(names) do
+            -- A gap in a damaged list must not discard all later priorities.
+            local indices = {}
+            for i in pairs(names) do
+                if type(i) == "number" and i > 0 and i % 1 == 0 then indices[#indices + 1] = i end
+            end
+            table.sort(indices)
+            for _, i in ipairs(indices) do
+                local key = names[i]
                 if isFullName(key) and not seen[key] then
                     seen[key] = true
                     output[#output + 1] = key
                 end
             end
         end
-        loadList(tanks, clean.tanks)
+        loadList(tanks or { saved.tank }, clean.tanks)
         loadList(healers, clean.healers)
+        if tanks == nil and type(healers) == "table" then
+            loadList(migrateHealers(healers), clean.healers)
+        end
         if type(saved.dps) == "table" then
             for key, selected in pairs(saved.dps) do
                 if selected == true and isFullName(key) and not seen[key] then clean.dps[key] = true end
